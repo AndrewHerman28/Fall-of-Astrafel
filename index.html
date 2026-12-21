@@ -74,6 +74,9 @@ body{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-c
 #dlg.hide{display:none}.dwho{font:700 16px Cinzel,serif;color:#ffd7a0;margin-bottom:6px;letter-spacing:.04em}#dlg.q{border-color:#c070ff88}#dlg.q .dwho{color:#e4b0ff}
 .dtx{font:500 clamp(16px,2vw,19px)/1.55 Inter,system-ui,sans-serif;color:#f4ecdf;min-height:3.1em}.dhint{text-align:right;font-size:12px;color:#c8b090;margin-top:4px;opacity:.85}
 .selinfo .lore{margin:6px 0 0;font-size:13px;line-height:1.45;color:#e0c8a8;font-style:italic;text-align:left}.pdesc i{color:#c8b090}
+.shophead{display:flex;gap:16px;align-items:center;text-align:left;margin-bottom:6px}.shophead h2{margin:0 0 4px}.greet{margin:0 0 8px;color:#f0dcc0;font-style:italic;font-size:15px}.nev{flex:none;border-radius:10px;box-shadow:0 4px 18px #000a}
+.sconf{margin:16px auto 0;padding:14px;border:1px solid #ffb060;border-radius:10px;background:#2a1208;max-width:460px}.sconf.hide{display:none}.sconf p{margin:0 0 10px;font-size:16px;color:#ffe8c8}
+.dopts{display:grid;gap:8px;margin:12px auto 4px;max-width:520px}.dopt{display:grid;gap:2px;text-align:left;padding:10px 14px;border-radius:8px;border:1px solid #ff7a1a55;background:#140b07e0;color:#f1e4cf;font:13px/1.35 Inter,system-ui,sans-serif;cursor:pointer}.dopt b{font-family:Cinzel,serif;font-size:17px;color:#ffd7a0}.dopt em{font-style:normal;color:#ffd890;font-weight:700}.dopt:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -211,12 +214,15 @@ h2{font-size:clamp(32px,6vw,56px)}
     <button class="go" id="begin">Begin the fight</button>
     <div class="diff" id="diff" role="radiogroup" aria-label="Difficulty"></div>
     <p class="dnote" id="dnote"></p>
+    <p class="dnote" id="diffLock"></p>
     <button type="button" class="gfx" id="gfxBtn"></button>
     <div class="relics" id="relics"></div>
     <div class="dnote" id="pickHint" style="margin:10px auto 0">Pick a fight on the map, or use ↑ ↓ (D-pad). Change difficulty with ← →, then press Enter or A.</div>
     <div class="dnote" id="padStat">Controller: press any button on it to connect.</div>
-    <button type="button" class="gfx" id="shopBtn">Visit the merchant</button>
+    <button type="button" class="gfx" id="voiceBtn"></button>
+    <button type="button" class="gfx" id="shopBtn">Visit Nevaeh's shop</button>
     <button type="button" class="gfx" id="replayIntro">Replay the intro</button>
+    <button type="button" class="gfx" id="anewBtn">Begin anew</button>
     <details class="ctlbox"><summary>Controls</summary>
     <div class="ctl" id="ctlTouch" style="display:none">
       <span class="h">Action</span><span class="h">Touch</span>
@@ -247,7 +253,7 @@ h2{font-size:clamp(32px,6vw,56px)}
     <p class="tip">The ring on a boss glows gold when you're in range, and any swing you start then will hit. A flash and a ringing sound mark the moment an attack lands: that's when to roll or jump.</p>
   </div>
 </div>
-<div id="story" class="ov hide"><div class="card storycard"><div class="sk" id="storyK"></div><h2 id="storyH"></h2><p class="sub" id="storyP"></p><div class="sbtns"><button type="button" class="go alt" id="storyBack">Back</button><button type="button" class="go" id="storyNext">Next</button></div><div class="dnote" style="margin-top:12px">Enter or A to continue</div></div></div>
+<div id="story" class="ov hide"><div class="card storycard"><div class="sk" id="storyK"></div><h2 id="storyH"></h2><p class="sub" id="storyP"></p><div class="dopts" id="storyOpts"></div><div class="sbtns"><button type="button" class="go alt" id="storyBack">Back</button><button type="button" class="go" id="storyNext">Next</button></div><div class="dnote" style="margin-top:12px">Enter or A to continue</div></div></div>
 <div id="pack" class="ov hide"><div class="card packcard">
   <div class="sk2" id="pkFor"></div><h2>Your Pack</h2>
   <div class="psec"><h3>Armor</h3><div class="prow" id="pkArmor"></div></div>
@@ -255,15 +261,31 @@ h2{font-size:clamp(32px,6vw,56px)}
   <div class="psec"><h3>Relics <small id="pkCount"></small></h3><div class="pgrid" id="pkRelics"></div><p class="pdesc" id="pkDesc"></p></div>
   <p class="dnote" id="pkFlask"></p>
   <div class="sbtns"><button type="button" class="go alt" id="pkBack">Back to the map</button><button type="button" class="go" id="pkGo">Enter the fight</button></div></div></div>
-<div id="shop" class="ov hide"><div class="card shopcard"><h2>The Merchant</h2><div class="coins" id="shopCoins"></div><div id="shopBody"></div><div class="sbtns" style="margin-top:16px"><button type="button" class="go alt" id="shopClose">Back to the map</button></div></div></div>
+<div id="shop" class="ov hide"><div class="card shopcard"><div class="shophead"><svg class="nev" viewBox="0 0 120 140" width="104" height="122" role="img" aria-label="Portrait of Nevaeh, the merchant"><defs><radialGradient id="nvbg" cx=".5" cy=".38" r=".75"><stop offset="0" stop-color="#5a321c"/><stop offset="1" stop-color="#140a06"/></radialGradient></defs>
+<rect x="2" y="2" width="116" height="136" rx="10" fill="url(#nvbg)" stroke="#c89a4a" stroke-width="3"/>
+<path d="M30 60C26 30 44 15 60 15C78 15 95 30 91 62C93 90 97 112 101 134H19C25 110 29 90 30 60Z" fill="#111015"/>
+<path d="M52 90V108H68V90Z" fill="#efd0bc"/>
+<path d="M17 138C19 116 34 105 52 103H68C86 105 101 116 103 138Z" fill="#244236"/><path d="M44 105L60 121L76 105" fill="none" stroke="#d8b050" stroke-width="3"/><circle cx="60" cy="121" r="4" fill="#d8b050"/>
+<path d="M50 99Q60 106 70 99" fill="none" stroke="#d8b050" stroke-width="1.2"/><circle cx="60" cy="104" r="1.8" fill="#9a3a5a"/>
+<ellipse cx="60" cy="65" rx="21" ry="26" fill="#f4d8c6"/>
+<path d="M38 62C35 39 47 28 62 28C77 28 87 39 84 60C78 47 69 41 58 43C49 45 43 51 38 62Z" fill="#141218"/>
+<path d="M39 56C34 73 36 91 31 104H40C42 90 40 73 42 61Z" fill="#141218"/><path d="M81 56C86 73 84 91 89 104H80C78 90 80 73 78 61Z" fill="#141218"/>
+<path d="M46 58Q52 54.5 57 57.5" stroke="#1a1418" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M63 57.5Q68 54.5 74 58" stroke="#1a1418" stroke-width="2" fill="none" stroke-linecap="round"/>
+<ellipse cx="52" cy="65" rx="3.6" ry="2.5" fill="#fff"/><circle cx="52.3" cy="65.2" r="2" fill="#3e2a20"/><ellipse cx="68" cy="65" rx="3.6" ry="2.5" fill="#fff"/><circle cx="67.7" cy="65.2" r="2" fill="#3e2a20"/>
+<path d="M48 63.4Q52 61.2 56 63.4" stroke="#141218" stroke-width="1.3" fill="none"/><path d="M64 63.4Q68 61.2 72 63.4" stroke="#141218" stroke-width="1.3" fill="none"/>
+<path d="M60 68Q58 75 61.5 76" stroke="#d6a892" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+<circle cx="47" cy="75" r="4.5" fill="#e88a8a" opacity=".22"/><circle cx="73" cy="75" r="4.5" fill="#e88a8a" opacity=".22"/>
+<path d="M53 82Q60 87.5 67 82Q60 84.2 53 82Z" fill="#c25c6a"/><circle cx="40" cy="78" r="1.8" fill="#e0c060"/><circle cx="80" cy="78" r="1.8" fill="#e0c060"/></svg><div><h2>Nevaeh, the Merchant</h2><p class="greet" id="shopGreet"></p><div class="coins" id="shopCoins"></div></div></div><div id="shopBody"></div><div id="shopConfirm" class="sconf hide"><p id="scText"></p><div class="sbtns"><button type="button" class="go alt" id="scNo">Cancel</button><button type="button" class="go" id="scYes">Buy</button></div></div><div class="sbtns" style="margin-top:16px"><button type="button" class="go alt" id="shopClose">Back to the map</button></div></div></div>
+<div id="ask" class="ov hide"><div class="card"><h2 id="askH"></h2><p class="sub" id="askP"></p><div class="sbtns"><button type="button" class="go alt" id="askNo">Cancel</button><button type="button" class="go" id="askYes">Confirm</button></div></div></div>
 <div id="subt" aria-live="polite"></div>
 <div id="dlg" class="hide" role="dialog" aria-live="polite"><div class="dwho" id="dlgWho"></div><div class="dtx" id="dlgTx"></div><div class="dhint" id="dlgHint"></div></div>
 <button type="button" id="skipBtn" class="hide">Skip intro ▸</button>
 <div id="pause" class="ov hide">
   <div class="card">
     <h2>Paused</h2>
-    <p class="sub">Press Esc to continue.</p>
+    <p class="sub">Press Esc to continue. Leaving costs nothing; you keep all coins and gear.</p>
     <button class="go" id="resume">Resume</button>
+    <button class="go alt" id="leaveBtn">Leave the fight</button>
   </div>
 </div>
 <div id="end" class="ov hide">
@@ -830,7 +852,7 @@ function pollInput(dt){
   const m=Math.hypot(lx,ly);if(m>1){lx/=m;ly/=m}
   Object.assign(input,{lx,ly,rx:grx,ry:gry});
   const T=Object.assign({},touch.b);hitT.forEach(a=>T[a]=1);const MB={0:mouseB[0]||hitM[0],2:mouseB[2]||hitM[2]};
-  const now={attack:b(2)||b(5)||b(7)||k('KeyJ')||!!MB[0]||!!T.attack,jump:b(0)||k('Space')||!!T.jump,roll:b(1)||k('ShiftLeft')||k('ShiftRight')||!!MB[2]||!!T.roll,heal:b(3)||k('KeyE')||k('KeyF')||!!T.heal,lock:b(11)||k('KeyQ')||!!T.lock,swap:b(4)||k('Tab')||!!T.swap,pause:b(9)||k('Escape')||k('KeyP')||!!T.pause,confirm:b(0)||k('Enter'),up:b(12)||gly<-.6||k('ArrowUp')||k('KeyW'),down:b(13)||gly>.6||k('ArrowDown')||k('KeyS'),left:b(14)||glx<-.6||k('ArrowLeft')||k('KeyA'),right:b(15)||glx>.6||k('ArrowRight')||k('KeyD'),back:b(3)||k('Backspace'),gfx:k('KeyG'),r1:k('Digit1')||b(14),r2:k('Digit2')||b(15),pa:b(0)};
+  const now={attack:b(2)||b(5)||b(7)||k('KeyJ')||!!MB[0]||!!T.attack,jump:b(0)||k('Space')||!!T.jump,roll:b(1)||k('ShiftLeft')||k('ShiftRight')||!!MB[2]||!!T.roll,heal:b(3)||k('KeyE')||k('KeyF')||!!T.heal,lock:b(11)||k('KeyQ')||!!T.lock,swap:b(4)||k('Tab')||!!T.swap,pause:b(9)||k('Escape')||k('KeyP')||!!T.pause,confirm:b(0)||k('Enter'),up:b(12)||gly<-.6||k('ArrowUp')||k('KeyW'),down:b(13)||gly>.6||k('ArrowDown')||k('KeyS'),left:b(14)||glx<-.6||k('ArrowLeft')||k('KeyA'),right:b(15)||glx>.6||k('ArrowRight')||k('KeyD'),back:b(3)||k('Backspace'),gfx:k('KeyG'),voice:k('KeyV'),r1:k('Digit1')||b(14),r2:k('Digit2')||b(15),pa:b(0)};
   for(const n in now){act[n]=now[n]&&!prev[n];prev[n]=now[n]}
   for(const n in buf){buf[n]=Math.max(0,buf[n]-dt);if(act[n])buf[n]=.2}
   hitK.clear();hitT.clear();hitM[0]=hitM[2]=false;
@@ -1279,7 +1301,7 @@ const DIFF=[
   {id:'hard',label:'Hard',hp:1.35,dmg:1.45,note:'Boss health 135%, their hits do 145% damage. Mistakes add up fast.'},
   {id:'god',label:'God-Mode',hp:2,dmg:2.4,note:'Boss health 200%, their hits do 240% damage. Two or three mistakes and you fall.'}];
 let diffI=1;try{const v=localStorage.getItem('tf-diff');if(v!==null&&DIFF[+v])diffI=+v}catch(e){}
-function setDiff(i){diffI=(i+DIFF.length)%DIFF.length;try{localStorage.setItem('tf-diff',diffI)}catch(e){}
+function setDiff(i){if(typeof camp!=='undefined'&&camp.diff!==undefined&&!(window.__gearReady&&devMode))i=camp.diff;diffI=(i+DIFF.length)%DIFF.length;try{localStorage.setItem('tf-diff',diffI)}catch(e){}
   DIFF.forEach((d,j)=>$('d-'+d.id).setAttribute('aria-checked',j===diffI));$('dnote').textContent=DIFF[diffI].note;reset()}
 $('diff').innerHTML=DIFF.map(d=>`<button type="button" role="radio" id="d-${d.id}">${d.label}</button>`).join('');
 DIFF.forEach((d,j)=>$('d-'+d.id).addEventListener('click',()=>setDiff(j)));
@@ -1758,10 +1780,10 @@ function bananaGeo(){if(BAN)return BAN;const t=new Tube(8,6,u=>.13*Math.sin(Math
   for(let i=0;i<8;i++){const u=i/7,a=(u-.5)*1.6;t.pts[i].set(Math.sin(a)*.6,-Math.cos(a)*.6+.6,0)}t.update();BAN=t.g;return BAN}
 const banMat=new THREE.MeshStandardMaterial({color:0xe8c830,roughness:.55,emissive:0x302200});
 const banMarkM=new THREE.MeshBasicMaterial({color:0xd01005,transparent:true,opacity:.35,depthWrite:false});
-function throwBanana(from,to,dmg){
-  const m=new THREE.Mesh(bananaGeo(),banMat);m.scale.setScalar(1.5);m.castShadow=true;m.position.copy(from);scene.add(m);
-  const mk=new THREE.Mesh(new THREE.CircleGeometry(1.4,24),banMarkM.clone());mk.rotation.x=-Math.PI/2;mk.position.set(to.x,.08,to.z);scene.add(mk);
-  bananas.push({m,mk,from:from.clone(),to:to.clone(),t:0,T:rand(.95,1.15),dmg,spin:V(rand(-9,9),rand(-9,9),rand(-9,9))});
+function throwBanana(from,to,dmg,big){const R=big?2.4:1.5;
+  const m=new THREE.Mesh(bananaGeo(),banMat);m.scale.setScalar(big?2.7:1.5);m.castShadow=true;m.position.copy(from);scene.add(m);
+  const mk=new THREE.Mesh(new THREE.CircleGeometry(R-.1,24),banMarkM.clone());mk.rotation.x=-Math.PI/2;mk.position.set(to.x,.08,to.z);scene.add(mk);
+  bananas.push({m,mk,R,from:from.clone(),to:to.clone(),t:0,T:rand(.95,1.15),dmg,spin:V(rand(-9,9),rand(-9,9),rand(-9,9))});
 }
 function updateBananas(dt){const P=player.pos;
   for(const b of bananas){b.t+=dt;const u=Math.min(1,b.t/b.T);
@@ -1769,7 +1791,7 @@ function updateBananas(dt){const P=player.pos;
     b.m.rotation.x+=b.spin.x*dt;b.m.rotation.y+=b.spin.y*dt;b.m.rotation.z+=b.spin.z*dt;
     b.mk.material.opacity=.2+.4*u+(u>.7?Math.sin(b.t*50)*.15:0);
     if(u>=1){b.done=true;burst(V(b.to.x,.3,b.to.z),14,6,.8,0xfff080,0x806010,.5);
-      if(!player.dead&&player.iframes<=0&&player.state!=='grabbed'&&Math.hypot(P.x-b.to.x,P.z-b.to.z)<1.5&&P.y<1.6)hurtPlayer(b.dmg,b.to)}}
+      if(!player.dead&&player.iframes<=0&&player.state!=='grabbed'&&Math.hypot(P.x-b.to.x,P.z-b.to.z)<(b.R||1.5)&&P.y<1.6)hurtPlayer(b.dmg,b.to)}}
   bananas=bananas.filter(b=>{if(b.done){scene.remove(b.m);scene.remove(b.mk);b.mk.material.dispose();return false}return true});
 }
 function clearBananas(){bananas.forEach(b=>{scene.remove(b.m);scene.remove(b.mk)});bananas=[]}
@@ -1806,8 +1828,11 @@ class Gorilla{
     this.last.unshift(name);this.last.length=2;this.state=name;this.t=0;this.hit=0;this.told=0;this.fired=0;this.burstN=0;
   }
   recover(extra=0){this.teleOff();
-    if(this.enrageQ){this.enrageQ=false;this.state='roar';this.t=0;this.inv=1.8;return}
+    if(this.enrageQ){this.enrageQ=false;if(player.state==='grabbed')player.state='idle';this.state='rage2';this.t=0;this.inv=99;if(this.teleOff)this.teleOff();cine={t:0,boss:this,cam:()=>this.rageCam()};return}
     this.state='idle';this.t=0;this.cd=(rand(.9,1.6)+extra)*this.cdMul*(this.enraged?.7:1);this.hit=0}
+  rageCam(){const t=this.t,f=this.fwd(),b=this.chest(),sd=V(Math.cos(this.yaw),0,-Math.sin(this.yaw));
+    if(t<3.6)return {pos:V(this.pos.x,0,this.pos.z).addScaledVector(f,8).addScaledVector(sd,2.5).add(V(0,1.4,0)),look:b.clone().add(V(0,1,0))};
+    return {pos:V(this.pos.x,0,this.pos.z).addScaledVector(f,13).addScaledVector(sd,-3).add(V(0,4.5,0)),look:b}}
   release(force,stun){const p=player;if(p.state!=='grabbed')return;const f=this.fwd();
     p.state='idle';p.vy=5;p.onGround=false;p.pos.y=Math.max(p.pos.y,1.5);p.kb.copy(f).multiplyScalar(force);p.hitstun=.45;p.iframes=.9;p.mash=0;for(const k in buf)buf[k]=0;
     if(stun){this.state='stun';this.t=0;this.teleOff()}}
@@ -1824,6 +1849,15 @@ class Gorilla{
       const beat=Math.floor(t*8);if(beat!==this.beat){this.beat=beat;if(beat%2===1){sfx.land();shake(.12)}}};
     switch(st){
       case 'show':break;
+      case 'rage2':{const t=this.t;if(cine)cine.t=t;k=12;this.turn(want,dt,2);
+        if(t<.7){Q.lean=.4;Q.hx=.35;Q.aLx=Q.aRx=-.4;Q.aLz=.3;Q.aRz=-.3}
+        else if(t<3){pound((t-.7)*1.7);Q.hx=-.35;if(Math.random()<.4)emit(this.chest().add(V(rand(-1,1),rand(0,1),rand(-1,1))),V(rand(-2,2),rand(1,3),rand(-2,2)),.6,.5,.1,0xd0b080,0x604020);if(t>1.8){Q.jaw=.6}}
+        else if(t<3.8){const u=ease((t-3)/.8);Q.aLx=Q.aRx=lerp(-1.2,-3.1,u);Q.eL=Q.eR=-.3;Q.lean=lerp(0,-.3,u);Q.hx=-.4;Q.aLz=.2;Q.aRz=-.2}
+        else if(t<4.4){Q.aLx=Q.aRx=-.4;Q.eL=Q.eR=-.2;Q.lean=.6;Q.hx=.2;Q.pel=KPOSE.pel-.25;
+          if(!this.slam){this.slam=1;sfx.boom();sfx.land();shake(1.5);const c=V(this.pos.x,0,this.pos.z).addScaledVector(f,3);burst(V(c.x,.4,c.z),100,15,1.9,0xc8b080,0x403020,1.3);spawnShock(c,18,16,0);spawnShock(c,10,10,0);
+            for(let i=0;i<14;i++){const a=Math.random()*TAU,r=rand(2,9);burst(V(c.x+Math.cos(a)*r,.3,c.z+Math.sin(a)*r),8,6,.7,0xb09060,0x403020,.5)}}}
+        else{Q.lean=-.3;Q.hx=-.75;Q.jaw=1;Q.aLx=Q.aRx=-1.3;Q.aLz=1;Q.aRz=-1;Q.eL=Q.eR=-.5;if(!this.roared){this.roared=1;sfx.roar();shake(1)}if(Math.random()<.5)emit(this.chest().add(V(0,2,0)),V(rand(-3,3),rand(1,4),rand(-3,3)),.7,.6,.1,0xff8060,0x801010)}
+        if(t>5.9){this.state='idle';this.cd=.7;this.inv=0;this.roared=0;this.slam=0;cine=null}break}
       case 'roar':{k=12;if(this.t<1.2)pound(this.t);else{Q.lean=-.25;Q.hx=-.7;Q.jaw=.9;Q.aLx=Q.aRx=-1.2;Q.aLz=.9;Q.aRz=-.9;Q.eL=Q.eR=-.6}
         if(this.t>1.2&&!this.roared){this.roared=1;sfx.roar();shake(.7)}
         if(this.t>2.4){this.state='idle';this.cd=.7;this.inv=0;this.roared=0}break}
@@ -1865,7 +1899,7 @@ class Gorilla{
       case 'stun':{k=6;Q.lean=-.05;Q.hx=.25;Q.pel=2;Q.aLx=Q.aRx=-.3;Q.aLz=.5;Q.aRz=-.5;Q.roll=Math.sin(this.clock*4)*.12;
         if(Math.random()<.15)emit(this.chest().add(V(rand(-1,1),2.2,rand(-1,1))),V(0,.5,0),.6,.4,.1,0xfff0a0,0xffa040);
         if(this.t>1.6)this.recover(.2);break}
-      case 'scream':{const W=1,S=1.3,t=this.t,n=this.enraged?14:10;
+      case 'scream':{const W=1,S=1.3,t=this.t,n=this.enraged?22:10;
         if(t<W){this.turn(want,dt,2.2);pound(t);if(t>=W-.27&&!this.told){this.told=1;this.tell(this.chest().add(V(0,2,0)))}this.teleOn('scream',t/W,0,this.pos)}
         else if(t<W+S){k=14;this.teleOff();Q.lean=-.3;Q.hx=-.75;Q.jaw=1;Q.aLx=Q.aRx=-1.3;Q.aLz=1;Q.aRz=-1;Q.eL=Q.eR=-.5;this.shakeOff=.05;
           if(!this.hit){this.hit=1;sfx.roar();shake(.8);spawnShock(V(this.pos.x,0,this.pos.z),10,24,0);
@@ -1873,7 +1907,7 @@ class Gorilla{
           const want_n=Math.floor((t-W)/(S*.85)*n);while(this.fired<Math.min(n,want_n+1)){this.fired++;
             const lead=V(P.x,0,P.z),r=this.fired===1?0:rand(.8,4.2),a=Math.random()*TAU;lead.x+=Math.cos(a)*r;lead.z+=Math.sin(a)*r;
             const lr=Math.hypot(lead.x,lead.z);if(lr>ARENA){lead.multiplyScalar(ARENA/lr)}
-            throwBanana(this.chest().add(V(rand(-1,1),2.5,rand(-1,1))),lead,10*this.dmg)}}
+            throwBanana(this.chest().add(V(rand(-1,1),2.5,rand(-1,1))),lead,10*this.dmg,this.enraged)}}
         else{k=6;if(t>W+S+.8)this.recover()}
         break}
       case 'rush':{const W=.4,D=.45,t=this.t,n=3,big=this.burstN===n-1;
@@ -2785,6 +2819,7 @@ function boltPath(g,a,b,w,jit,br){const dir=new V3().subVectors(b,a),n=Math.max(
   let prev=a.clone();for(let i=1;i<=n;i++){const u=i/n,p=a.clone().lerp(b,u);if(i<n){const k=jit*Math.sin(u*Math.PI);p.addScaledVector(side,rand(-k,k)).addScaledVector(s2,rand(-k,k))}boltSeg(g,prev,p,w);
     if(br>0&&i<n-1&&Math.random()<.3){const e=p.clone().addScaledVector(dir,rand(.1,.25)).addScaledVector(side,rand(-1,1)*jit*2.5).addScaledVector(s2,rand(-1,1)*jit*2.5);boltPath(g,p,e,w*.55,jit*.6,br-1)}prev=p}}
 let boltFX=[];
+const PBOLT_C=new THREE.MeshBasicMaterial({color:0xffd0ff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}),PBOLT_G=new THREE.MeshBasicMaterial({color:0xa030ff,transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false,fog:false});
 function spawnBolt(a,b,w=.12,jit=1.4,life=.28,br=1){const g=new THREE.Group();boltPath(g,a,b,w,jit,br);scene.add(g);boltFX.push({g,t:0,life});return g}
 function updateBoltFX(dt){for(const b of boltFX){b.t+=dt;b.g.visible=b.t<.06||Math.random()<.6}boltFX=boltFX.filter(b=>{if(b.t>=b.life){scene.remove(b.g);return false}return true})}
 function clearBoltFX(){boltFX.forEach(b=>scene.remove(b.g));boltFX=[]}
@@ -3379,13 +3414,16 @@ function updateHands(dt){const P=player.pos,p=player,clock=performance.now()/100
       h.g.children.forEach(hd=>hd.fingers.forEach(f=>f.rotation.x=u>.2&&u<1.3?.9:0))}}
   qHands=qHands.filter(h=>{if(h.fired&&h.t-h.delay>1.75){scene.remove(h.g);scene.remove(h.tele.g);h.tele.mat.dispose();return false}return true})}
 function clearHands(){qHands.forEach(h=>{if(h.g)scene.remove(h.g);scene.remove(h.tele.g);h.tele.mat.dispose()});qHands=[]}
-function ghostify(d,st,before){
+function rootOf(d){return (d.R&&(d.R.g||d.R.root))||d.root}
+function spawnShell(i,ghost){const before=new Set(scene.children),st=STAGES[i],d=st.spawn();const k=dragons.indexOf(d);if(k>=0)dragons.splice(k,1);if(ghost)ghostify(d,st,before);return d}
+function ghostify(d,st,before,purple){
   const gm=new THREE.MeshStandardMaterial({color:0xf2f4ff,emissive:0xb0bce8,emissiveIntensity:.45,roughness:.45,metalness:0,side:THREE.DoubleSide});
   scene.children.filter(c=>!before.has(c)).forEach(c=>c.traverse(o=>{
     if(o.isMesh&&o.material){const ms=Array.isArray(o.material)?o.material:[o.material];if(ms.some(m=>!m.isMeshBasicMaterial))o.material=gm}
-    else if(o.isSprite){o.material=o.material.clone();o.material.color.setHex(0xd8e4ff)}}));
+    else if(o.isSprite){o.material=o.material.clone();o.material.color.setHex(purple?0xc040ff:0xd8e4ff)}}));if(purple)gm.emissive.setHex(0x9a78d8);
   d.ghost=true;d.gm=gm;d.name='Ghost of '+st.short;d.hp=d.maxHp=Math.max(1,Math.round(d.maxHp*.65));d.lagHp=d.hp;d.dmg*=.85;d.state='roar';d.t=0;d.inv=1.2}
-function spawnGhost(i){const before=new Set(scene.children),st=STAGES[i],d=st.spawn();ghostify(d,st,before);
+function spawnGhost(i){const q=dragons.find(o=>o instanceof Queen);if(q&&q.gh&&q.gh[i]){const g=q.gh[i],r=rootOf(g);if(r){const w=r.getWorldPosition(new V3());burst(w,40,10,1.2,0xffffff,0xb040ff,.8)}g.remove();q.gh[i]=null;if(q.chains&&q.chains[i]){scene.remove(q.chains[i]);q.chains[i]=null}}
+  const before=new Set(scene.children),st=STAGES[i],d=st.spawn();ghostify(d,st,before,true);
   lockTarget=d;lockOn=true;banner(d.name);burst(d.chest(),50,10,1.4,0xffffff,0x9aa8e0,.9);sfx.roar();return d}
 class Queen{
   constructor(o){
@@ -3418,16 +3456,23 @@ class Queen{
     return true}
   clearFX(){for(const L of [this.rings,this.sweeps,this.novas])L.forEach(w=>{scene.remove(w.m);w.m.material.dispose();if(w.m2){scene.remove(w.m2);w.m2.material.dispose()}});this.rings=[];this.sweeps=[];this.novas=[];clearHands();this.sigil.visible=false}
   endSpirit(){if(!this.spiritOut)return;this.spiritOut=false;this.SP.g.visible=false;this.pos.copy(this.vessel);this.yaw=this.vYaw}
-  remove(){this.endSpirit();scene.remove(this.R.root,this.tele.g,this.sigil,this.SP.g);this.relicMs.forEach(m=>scene.remove(m));this.clearFX();this.alive=false}
+  remove(){this.endSpirit();if(this.pillars)scene.remove(this.pillars);(this.gh||[]).forEach(g=>{if(g)g.remove()});(this.chains||[]).forEach(c=>{if(c)scene.remove(c)});if(this.shell){this.shell.forEach(g=>g&&g.alive!==false&&g.remove());this.shell=null}
+    scene.remove(this.R.root,this.tele.g,this.sigil,this.SP.g);this.relicMs.forEach(m=>scene.remove(m));this.clearFX();this.alive=false}
   freePlayer(){const p=player;if(['sunk','frozen','hooked','grabbed','carried'].includes(p.state)){p.state='idle';p.pos.y=Math.max(0,p.pos.y)}}
   startCine(kind){this.state=kind;this.t=0;this.inv=99;this.teleOff();this.clearFX();this.endSpirit();this.freePlayer();cine={t:0,boss:this,cam:()=>this.cineCam()}}
-  startForge(){this.startCine('forge');player.state='still';player.raise=false;
+  startForge(){this.startCine('forge');this.fp='claim0';this.gh=[];this.chains=[];this.spk=-1;this.ft=0;this.seg=null;this.rv=this.fl1=this.fl2=this.fl3=this.boom=this.fin=0;player.state='still';player.raise=false;
     this.relicMs=RELIC_ORDER.map(k=>{const m=makeRelic(k);m.visible=false;scene.add(m);return m});sfx.heal()}
   startThrone(){this.q=null;this.startCine('toThrone');this.from=this.pos.clone();sfx.laugh()}
   die(){this.hp=0;this.startCine('dying');sfx.roar();burst(this.chest(),60,10,1.4,0xffffff,0xc070ff,1);
     this.R.mats.forEach(m=>{m.transparent=true;m.depthWrite=false})}
   cineCam(){const t=this.t,P=player.pos,b=this.chest();
-    if(this.state==='forge'){if(t<5.2){const a=t*.55;return {pos:V(P.x+Math.sin(a)*6.5,2.8+t*.2,P.z+Math.cos(a)*6.5),look:V(P.x,1.8+Math.min(1,t/4),P.z)}}
+    if(this.state==='forge'){const fp=this.fp,ft=this.ft||0;
+      if(fp==='claim'&&this.seg){const S=this.seg,a=ft*.18+this.mi*1.3,R=S.sz*1.5+6,u=clamp((ft-.6)/2.3,0,1);return {pos:V(S.ctr.x+Math.sin(a)*R,4+S.sz*.35,S.ctr.z+Math.cos(a)*R),look:V(S.ctr.x,2+u*14,S.ctr.z)}}
+      if(fp==='gather'||fp==='possess')return {pos:V(0,20,34),look:V(0,6,-4)};
+      if(fp==='speak'&&this.si<8&&this.ptops){const T=this.ptops[this.si],d=V(-T.x,0,-T.z).normalize();return {pos:T.clone().addScaledVector(d,8).add(V(0,1.5,0)),look:T.clone().add(V(0,2,0))}}
+      if(fp==='speak')return {pos:V(0,20,34),look:V(0,6,-4)};
+      if(fp==='flash')return {pos:V(11,4.6,1.2),look:V(0,2.4,1)};
+      if(fp==='rise'||fp==='spin'){const a=t*.55;return {pos:V(P.x+Math.sin(a)*6.5,2.8,P.z+Math.cos(a)*6.5),look:V(P.x,2,P.z)}}
       const d=V(P.x-this.pos.x,0,P.z-this.pos.z).normalize();return {pos:V(P.x,0,P.z).addScaledVector(d,6).add(V(0,3,0)),look:b}}
     if(this.state==='toThrone')return t<3.3?{pos:V(7,6,-15),look:V(b.x,b.y,b.z)}:{pos:V(0,8,12),look:V(0,2.5,-6)};
     if(this.state==='fromThrone')return {pos:V(8,6,-12),look:b};
@@ -3442,7 +3487,7 @@ class Queen{
     this.cd=(this.phase===1?rand(1.2,2):this.phase===2?rand(1,1.7):rand(.55,1.05))*this.cdMul+extra}
   ringSet(c){const n=this.phase===3?3:this.phase===2?2+(Math.random()<.5?1:0):2,R0=[7,10,13];
     for(let i=0;i<n;i++){const m=new THREE.Mesh(QRING_GEO,new THREE.MeshBasicMaterial({map:SIGIL_TEX,color:0xffd070,transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
-      m.position.set(c.x,0,c.z);m.scale.set(R0[i],1,R0[i]);scene.add(m);this.rings.push({m,c:c.clone(),r:R0[i],delay:.5+i*.35,spd:this.phase===3?9.5:7.5,done:false})}sfx.ball()}
+      m.position.set(c.x,0,c.z);m.scale.set(R0[i],1,R0[i]);scene.add(m);const m2=new THREE.Mesh(QRING_GEO,new THREE.MeshBasicMaterial({color:0xff50d0,transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));m2.position.copy(m.position);m2.scale.set(R0[i],1.15,R0[i]);scene.add(m2);this.rings.push({m,m2,c:c.clone(),r:R0[i],delay:.5+i*.35,spd:this.phase===3?9.5:7.5,done:false})}sfx.ball()}
   sweepWave(dir){const m=new THREE.Mesh(QSWEEP_GEO,new THREE.MeshBasicMaterial({color:0xffd070,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
     const m2=new THREE.Mesh(QSWEEP_GEO,new THREE.MeshBasicMaterial({color:0xc060ff,transparent:true,opacity:.6,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
     const st=V(this.pos.x,0,this.pos.z).addScaledVector(dir,1.2);[m,m2].forEach((q,i)=>{q.rotation.y=Math.atan2(-dir.z,dir.x);q.position.set(st.x,.25+i*.55,st.z);scene.add(q)});
@@ -3451,11 +3496,12 @@ class Queen{
     const c=V(this.pos.x,0,this.pos.z);m.position.copy(c);m.scale.set(1,1.2,1);scene.add(m);this.novas.push({m,c,r:1,done:false});sfx.boom();shake(.4)}
   updFX(dt){const P=player.pos,p=player,live=!p.dead&&game==='fight'&&!cine,dodged=()=>P.y>.95||(p.state==='roll'&&p.iframes>0);
     const sparkle=()=>burst(V(P.x,1,P.z),12,5,.6,0xffffff,0xffd080,.4);
-    for(const w of this.rings){if(w.delay>0){w.delay-=dt;w.m.material.opacity=.35+Math.sin(this.clock*20)*.1;continue}
-      const prev=w.r;w.r-=w.spd*dt;w.m.scale.set(Math.max(.05,w.r),1,Math.max(.05,w.r));w.m.material.opacity=.95;w.m.rotation.y+=dt*1.5;
-      if(Math.random()<.8){const a=Math.random()*TAU;emit(V(w.c.x+Math.cos(a)*w.r,rand(.2,.9),w.c.z+Math.sin(a)*w.r),V(0,1,0),.3,.4,.1,0xffffff,0xffc050)}
-      const d=Math.hypot(P.x-w.c.x,P.z-w.c.z);if(!w.done&&prev>=d&&w.r<d){w.done=true;if(live){if(dodged())sparkle();else hurtPlayer(16*this.dmg,w.c)}}}
-    this.rings=this.rings.filter(w=>{if(w.r<=.2){scene.remove(w.m);w.m.material.dispose();return false}return true});
+    for(const w of this.rings){const rr=Math.max(.05,w.r);w.m2.scale.set(rr,1.15,rr);
+      if(w.delay>0){w.delay-=dt;w.m.material.opacity=.45+Math.sin(this.clock*20)*.15;w.m2.material.opacity=.3+Math.sin(this.clock*20)*.12;continue}
+      const prev=w.r;w.r-=w.spd*dt;const r2=Math.max(.05,w.r);w.m.scale.set(r2,1,r2);w.m2.scale.set(r2,1.15,r2);w.m.material.opacity=1;w.m2.material.opacity=.65;w.m.rotation.y+=dt*1.5;
+      for(let k=0;k<4;k++){const a=Math.random()*TAU;emit(V(w.c.x+Math.cos(a)*w.r,rand(.2,1),w.c.z+Math.sin(a)*w.r),V(0,1.2,0),.35,.5,.1,0xffffff,k%2?0xffc050:0xff50d0)}
+      const d=Math.hypot(P.x-w.c.x,P.z-w.c.z);if(!w.done&&prev>=d&&w.r<Math.max(d,.5)){w.done=true;if(live){if(dodged())sparkle();else hurtPlayer(16*this.dmg,w.c)}}}
+    this.rings=this.rings.filter(w=>{if(w.r<=.2){scene.remove(w.m,w.m2);w.m.material.dispose();w.m2.material.dispose();return false}return true});
     for(const w of this.sweeps){const prev=w.f;w.f+=17*dt;const at=w.st.clone().addScaledVector(w.dir,w.f);w.m.position.set(at.x,.25,at.z);w.m2.position.set(at.x,.8,at.z);const fade=Math.min(1,(46-w.f)/8);w.m.material.opacity=.9*fade;w.m2.material.opacity=.6*fade;
       for(let k=0;k<2;k++){const s=rand(-2.8,2.8);emit(at.clone().add(V(-w.dir.z*s,rand(.2,1),w.dir.x*s)),V(0,1.2,0),.3,.4,.1,0xffffff,0xc070ff)}
       const rx=P.x-w.st.x,rz=P.z-w.st.z,along=rx*w.dir.x+rz*w.dir.z,side=-rx*w.dir.z+rz*w.dir.x;
@@ -3522,16 +3568,81 @@ class Queen{
           if(this.t>1){this.endSpirit();this.recover(.5)}}
         clampArena(this.pos,1);
         break}
-      case 'forge':{const t=this.t;cine.t=t;this.turn(want,dt,1);const rel=this.relicMs,n=rel.length;
-        if(t<5){rel.forEach((m,i)=>{if(t>i*.1&&!m.visible){m.visible=true;burst(V(P.x,1.6,P.z),8,4,.6,0xffffff,m.userData.col,.4)}
-            const u=clamp((t-.9)/3.4,0,1),w=t*(1+22*u*u)*.5+i/n*TAU,r=2.8-2.5*Math.pow(u,1.5),h=1.6+u*1.2;m.position.set(P.x+Math.cos(w)*r,h,P.z+Math.sin(w)*r);m.rotation.y+=dt*4;
-            if(u>.2&&Math.random()<.6)emit(m.position,V(0,0,0),.4,.5,.1,0xffffff,m.userData.col)});
-          shake(Math.min(.3,t*.05));if(Math.random()<dt*3)sfx.tick()}
-        if(t>=4.4&&!this.merged){this.merged=1;rel.forEach(m=>scene.remove(m));this.relicMs=[];whiteFade=1;setUlt(true);pl.raise=true;sfx.boom();sfx.heal();shake(.8);
-          RELIC_ORDER.forEach(k=>burst(V(P.x,2.6,P.z),12,9,1,0xffffff,RELICS[k].col,.8))}
-        if(t>4.4)whiteFade=Math.max(0,1-(t-4.4)*1.4);
-        if(t>4.4&&Math.random()<.5){ULT.updateMatrixWorld(true);emit(K.sword.localToWorld(V(0,rand(.4,2.9),0)),V(0,1,0),.4,.4,.1,0xffffff,[0xffd070,0xc070ff,0x70d0ff][Math.random()*3|0])}
-        if(t>6.4){whiteFade=0;pl.raise=false;pl.state='idle';this.phase=2;this.state='idle';this.t=0;this.cd=2.5;this.inv=0;cine=null}
+      case 'forge':{const t=this.t;cine.t=t;this.ft=(this.ft||0)+dt;const ft=this.ft,rel=this.relicMs,n=rel.length,go=p=>{this.fp=p;this.ft=0};
+        const circle=(cx,cz,r,h,w)=>rel.forEach((m,i)=>{const a=w+i/n*TAU;m.position.set(cx+Math.cos(a)*r,h,cz+Math.sin(a)*r);m.rotation.y+=dt*4});
+        const sparkle=()=>{if(ULT.visible&&Math.random()<.5){ULT.updateMatrixWorld(true);emit(K.sword.localToWorld(V(0,rand(.4,2.9),0)),V(0,1,0),.4,.4,.1,0xffffff,[0xffd070,0xc070ff,0x70d0ff][Math.random()*3|0])}};
+        const purple=(a,b)=>{const g=new THREE.Group();boltPath(g,a,b,.1,1.2,1);g.traverse(o=>{if(o.isMesh)o.material=o.material===BOLT_CORE?PBOLT_C:PBOLT_G});scene.add(g);boltFX.push({g,t:0,life:.3})};
+        const struggle=on=>this.gh.forEach((g,i)=>{if(!g||!g.__top)return;const r=rootOf(g);r.position.y=g.__top+Math.sin(this.clock*2+i)*.15;r.rotation.z=on?Math.sin(this.clock*9+i*2)*.1:0;r.rotation.x=on?Math.cos(this.clock*7+i)*.06:0});
+        if(this.fp==='claim0'){this.turn(want,dt,1);$('hud').classList.add('hide');yT=2.2;this.introPose={rx:-2.8,lx:-2.8,re:-.1,le:-.1,lz:.4,rz:-.4};this.introGlow=2.2;
+          for(let k=0;k<3;k++){const a=Math.random()*TAU;emit(V(this.pos.x+Math.cos(a)*6,rand(0,8),this.pos.z+Math.sin(a)*6),V(-Math.cos(a)*6,rand(1,4),-Math.sin(a)*6),.8,.6,.1,0xe0a0ff,0x401060)}
+          if(ft>.3&&!this.c0){this.c0=1;sfx.roar();shake(.5);say([[N_,'Enough. Look upon what becomes of those who defy me.']],null,'queen.claim')}
+          if(ft>2.4&&this.c0){this.mi=0;this.seg=null;this.R.root.visible=false;K.g.visible=false;go('claim')}}
+        else if(this.fp==='claim'){const i=this.mi;
+          if(!this.seg){setArena(STAGES[i].arena);const corpse=spawnShell(i,false);corpse.inv=99;corpse.state='dying';corpse.t=0;for(let k=0;k<29;k++)corpse.update(.05,false);
+            const ghost=spawnShell(i,true),gr=rootOf(ghost),cr=rootOf(corpse);ghost.gm.transparent=true;ghost.gm.opacity=.85;gr.visible=false;
+            const box=new THREE.Box3().setFromObject(cr),sz=box.getSize(new V3()),ctr=box.getCenter(new V3());gr.position.set(ctr.x,0,ctr.z);gr.rotation.y=cr.rotation.y;ghost.__fit=clamp(4.6/Math.max(1,sz.y),.3,1.15);ghost.__sz=Math.max(sz.x,sz.y,sz.z);
+            const beam=new THREE.Mesh(new THREE.CylinderGeometry(1,2.2,80,20,1,true),new THREE.MeshBasicMaterial({color:0xa040ff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));beam.position.set(ctr.x,40,ctr.z);scene.add(beam);
+            this.seg={corpse,ghost,beam,ctr,sz:Math.max(6,ghost.__sz)};const c=this.cineCam();camPos.copy(c.pos);camLook.copy(c.look)}
+          const S=this.seg,gr=rootOf(S.ghost),u=clamp((ft-.6)/2.3,0,1);S.beam.material.opacity=Math.min(.35,ft*.4)*(1-Math.max(0,ft-2.9)*2);
+          if(ft>.6){if(!gr.visible){gr.visible=true;sfx.breath();tn(180,900,1.2,.12,'sawtooth')}gr.position.y=u*u*34;gr.scale.set(1-u*.45,1+u*1.6,1-u*.45);S.ghost.gm.opacity=.85*(1-u*.4);gr.rotation.z=Math.sin(ft*14)*.12*(1-u)}
+          for(let k=0;k<2;k++){const a=Math.random()*TAU;emit(V(S.ctr.x+Math.cos(a)*2,rand(0,4)+u*20,S.ctr.z+Math.sin(a)*2),V(0,rand(4,9),0),.7,.7,.1,0xffffff,0x9030ff)}
+          if(ft>3.2){S.corpse.remove();scene.remove(S.beam);S.beam.material.dispose();gr.visible=false;gr.scale.setScalar(1);gr.rotation.set(0,0,0);this.gh[i]=S.ghost;this.seg=null;this.mi++;this.ft=0;
+            if(this.mi>=8){setArena('palace');this.R.root.visible=true;K.g.visible=true;
+              const pg=new THREE.Group(),pm=new THREE.MeshStandardMaterial({color:0x1c0c2a,emissive:0x4a1080,emissiveIntensity:.35,roughness:.3,metalness:.5,flatShading:true}),rm=new THREE.MeshBasicMaterial({color:0xc060ff,transparent:true,opacity:.7,blending:THREE.AdditiveBlending,depthWrite:false});
+              this.ptops=[];for(let k=0;k<8;k++){const a=-Math.PI/2+(k+.5)/8*TAU,x=Math.cos(a)*31,z=Math.sin(a)*31;const c=new THREE.Mesh(new THREE.CylinderGeometry(1.7,2.4,30,8),pm);c.position.set(x,-5,z);c.castShadow=true;pg.add(c);
+                const r=new THREE.Mesh(new THREE.TorusGeometry(1.9,.12,6,24),rm);r.rotation.x=Math.PI/2;r.position.set(x,10.2,z);pg.add(r);this.ptops.push(V(x,10.3,z))}
+              scene.add(pg);this.pillars=pg;pg.position.y=-30;go('gather')}}}
+        else if(this.fp==='gather'){this.turn(want,dt,1);yT=2.2;this.introPose={rx:-2.6,lx:-2.6,lz:.5,rz:-.5};this.introGlow=1.6;this.pillars.position.y=Math.min(0,-30+ft*30);if(ft<1)shake(.2);
+          this.gh.forEach((g,i)=>{const r=rootOf(g),T=this.ptops[i],u=clamp((ft-1-i*.22)/.9,0,1);if(u<=0)return;r.visible=true;const f=g.__fit;r.scale.setScalar(f);g.gm.opacity=.85;
+            r.position.set(T.x,lerp(42,T.y,1-(1-u)**2),T.z);r.rotation.y=Math.atan2(-T.x,-T.z);if(u>=1&&!g.__top){g.__top=T.y;burst(V(T.x,T.y+1,T.z),30,8,1,0xffffff,0xb040ff,.7);sfx.clang();shake(.25);
+              const ch=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,1,6,1,true),new THREE.MeshBasicMaterial({color:0xc050ff,transparent:true,opacity:.7,blending:THREE.AdditiveBlending,depthWrite:false}));scene.add(ch);this.chains[i]=ch}});
+          this.chains.forEach((ch,i)=>{if(!ch)return;const a=V(this.ptops[i].x,this.ptops[i].y+1.5,this.ptops[i].z),b=this.chest(),d=new V3().subVectors(b,a),L=d.length();ch.position.copy(a).addScaledVector(d,.5);ch.scale.set(1,L,1);ch.quaternion.setFromUnitVectors(V3UP,d.normalize());ch.material.opacity=.45+Math.random()*.35});
+          struggle(true);if(ft>3.3&&!this.c1){this.c1=1;say([[N_,'Struggle, then. It changes nothing.']],null,'queen.bind')}if(ft>3.6&&this.c1){this.si=0;this.spk=-1;go('speak')}}
+        else if(this.fp==='speak'){this.introPose={rx:-2.6,lx:-2.6,lz:.5,rz:-.5};this.introGlow=1.6;struggle(true);
+          this.chains.forEach(ch=>{if(ch)ch.material.opacity=.4+Math.random()*.35});
+          if(this.si<8){if(this.spk!==this.si){this.spk=this.si;this.ft=0;const g=this.gh[this.si];if(g)g.gm.emissiveIntensity=1.1;const c=this.cineCam();camPos.copy(c.pos);camLook.copy(c.look);say([URGE[this.si]],null,'forge.'+(this.si+1))}
+            else if(ft>.5){const g=this.gh[this.si];if(g)g.gm.emissiveIntensity=.45;this.si++}}
+          else if(!this.c2){this.c2=1;this.gh.forEach(g=>g&&(g.gm.emissiveIntensity=1.2));say([['All eight guardians','Forge it! Rise, knight, RISE!']],null,'forge.all')}
+          else if(ft>.3){pl.state='still';rel.forEach(m=>m.visible=false);go('rise')}}
+        else if(this.fp==='possess'){this.turn(want,dt,1);sparkle();whiteFade=Math.max(0,whiteFade-dt*1.4);struggle(!this.pz);
+          if(ft>.9&&!this.c3){this.c3=1;say([[N_,'Enough. Ye are MINE.']],null,'queen.possess')}
+          if(ft>1.1&&this.c3&&!this.pz){this.pz=1;sfx.roar();sfx.thunder();shake(.8);this.introPose={rx:-2.8,lx:-2.8,lz:.6,rz:-.6};this.introGlow=2.5;
+            this.gh.forEach((g,i)=>{if(!g)return;const T=this.ptops[i];purple(this.chest(),V(T.x,T.y+2,T.z));burst(V(T.x,T.y+2,T.z),40,8,1,0xff80ff,0x6010a0,.8);
+              rootOf(g).traverse(o=>{if(o.isSprite){o.material.color.setHex(0xc040ff)}});g.gm.emissive.setHex(0x9a78d8);g.gm.emissiveIntensity=.55});
+            this.chains.forEach((c,i)=>{if(c)scene.remove(c);this.chains[i]=null})}
+          if(this.pz&&ft>2.6){this.introPose=null;this.introGlow=0;go('reveal')}}
+        else if(this.fp==='rise'){this.turn(want,dt,1);$('hud').classList.add('hide');struggle(true);rel.forEach((m,i)=>{if(ft>i*.12&&!m.visible){m.visible=true;burst(V(P.x,1.6,P.z),8,4,.6,0xffffff,m.userData.col,.4)}});circle(P.x,P.z,2.8,1.6,ft*.6);
+          if(ft>1.6){const c=V(P.x,2.8,P.z+6.5);camPos.copy(c);go('spin')}}
+        else if(this.fp==='mont'){const i=this.mi,k=RELIC_ORDER[i],col=RELICS[k].col;
+          if(!this.seg){setArena(STAGES[i].arena);const g=new THREE.Group();
+            const pil=new THREE.Mesh(new THREE.CylinderGeometry(1.3,2.6,70,24,1,true),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));pil.position.y=35;g.add(pil);
+            const rm=makeRelic(k);rm.scale.setScalar(2.6);rm.position.y=3.4;g.add(rm);g.userData.rm=rm;g.userData.pil=pil;scene.add(g);this.seg=g;burst(V(0,2,0),50,10,1.5,0xffffff,col,1);sfx.heal();
+            const c=this.cineCam();camPos.copy(c.pos);camLook.copy(c.look);const [who,line]=FORGE_WILLS[i];say([[who,line]],null,'forge.'+(i+1))}
+          const g=this.seg;g.userData.rm.rotation.y+=dt*1.5;g.userData.rm.position.y=3.4+Math.sin(ft*2)*.3;g.userData.pil.material.opacity=.28+Math.sin(ft*4)*.08;
+          if(Math.random()<.7)emit(V(rand(-2.5,2.5),rand(0,6),rand(-2.5,2.5)),V(0,rand(2,6),0),.9,.6,.1,0xffffff,col);
+          if(ft>1.9){scene.remove(g);g.userData.pil.material.dispose();this.seg=null;this.mi++;this.ft=0;
+            if(this.mi>=8){setArena('palace');this.R.root.visible=true;K.g.visible=true;rel.forEach(m=>m.visible=true);const c=V(P.x,2.8,P.z+6.5);camPos.copy(c);camLook.set(P.x,2,P.z);go('spin')}}}
+        else if(this.fp==='spin'){struggle(true);this.chains.forEach(ch=>{if(ch)ch.material.opacity=.3+Math.random()*.3});const u=clamp(ft/3.2,0,1);circle(P.x,P.z,2.8-2.5*Math.pow(u,1.5),1.6+u*1.2,ft*(1+22*u*u)*.5);
+          rel.forEach(m=>{if(u>.2&&Math.random()<.6)emit(m.position,V(0,0,0),.4,.5,.1,0xffffff,m.userData.col)});shake(Math.min(.35,ft*.1));if(Math.random()<dt*4)sfx.tick();
+          if(ft>=3.3){rel.forEach(m=>scene.remove(m));this.relicMs=[];whiteFade=1;setUlt(true);pl.raise=true;sfx.boom();sfx.heal();shake(.8);RELIC_ORDER.forEach(k=>burst(V(P.x,2.6,P.z),12,9,1,0xffffff,RELICS[k].col,.8));go('possess')}}
+        else if(this.fp==='reveal'){this.turn(want,dt,1);whiteFade=Math.max(0,1-ft*1.4);sparkle();if(ft>1.4&&!this.rv){this.rv=1;say(LINES.queen.forge,null,'queen.forge')}if(ft>1.7&&this.rv)go('flash')}
+        else if(this.fp==='flash'){
+          if(!this.fb){if(this.pillars)this.pillars.visible=false;this.gh.forEach(g=>{if(g)rootOf(g).visible=false});this.fb={pp:pl.pos.clone(),pf:pl.facing,qp:this.pos.clone(),qy:this.yaw};canvas.style.filter='grayscale(.35) sepia(.6) hue-rotate(245deg) saturate(1.15) contrast(1.05)';whiteFade=.9;setUlt(false);pl.raise=false;
+            this.flRel=RELIC_ORDER.map(k=>{const m=makeRelic(k);m.visible=false;scene.add(m);return m});const c=this.cineCam();camPos.copy(c.pos);camLook.copy(c.look)}
+          const F=this.fb;this.pos.set(0,0,5);this.yaw=Math.PI;
+          if(ft<2.8){whiteFade=Math.max(0,whiteFade-dt*1.2);pl.pos.set(0,0,-3);pl.facing=0;K.g.scale.setScalar(Math.max(.01,clamp(ft/2.4,0,1)));
+            this.introPose={rx:-2.2,lx:-2.2,lz:.5,rz:-.5,re:-.3,le:-.3};this.introGlow=1.5;const a=ft*6;for(let k=0;k<2;k++)emit(V(Math.cos(a+k*Math.PI)*1.4,ft*.8,-3+Math.sin(a+k*Math.PI)*1.4),V(0,1,0),.6,.6,.1,0xffffff,0xa040ff);
+            if(!this.fl1&&ft>.5){this.fl1=1;say([[N_,'I shaped thee from starlight and iron, to bear the blade I could not.']],null,'queen.flash.1')}}
+          else if(ft<5.4){K.g.scale.setScalar(1);const u=(ft-2.8)/2.6;this.flRel.forEach((m,i)=>{m.visible=true;const a=ft*(1+u*7)+i/8*TAU;m.position.set(Math.cos(a)*2.2,4+u,5+Math.sin(a)*2.2);m.rotation.y+=dt*5;if(Math.random()<.3)emit(m.position,V(0,0,0),.4,.4,.1,0xffffff,m.userData.col)});
+            this.introPose={rx:-2.9,lx:-2.9,re:-.1,le:-.1,lz:.3,rz:-.3};this.introGlow=2;shake(u*.45);if(u>.55&&Math.random()<.25)whiteFade=.2;else whiteFade=Math.max(0,whiteFade-dt*2);
+            if(!this.fl2&&ft>3){this.fl2=1;say([[N_,'But I would not wait. I reached for Astrafel myself...']],null,'queen.flash.2')}}
+          else{if(!this.boom){this.boom=1;whiteFade=1;sfx.boom();sfx.thunder();shake(1.6);burst(V(0,4,5),130,18,2,0xffffff,0xc070ff,1.6);this.flRel.forEach((m,i)=>{const a=i/8*TAU;m.userData.v=V(Math.cos(a)*32,rand(8,16),Math.sin(a)*32)})}
+            whiteFade=Math.max(0,whiteFade-dt*.9);const u=ft-5.4;this.flRel.forEach(m=>{m.position.addScaledVector(m.userData.v,dt);emit(m.position,V(0,0,0),.3,.6,.1,0xffffff,m.userData.col)});pl.pos.set(0,Math.max(0,u*16-u*u*5),-3-u*22);this.introPose={rx:-1,lx:-1,lz:.9,rz:-.9,lean:-.3};
+            if(!this.fl3&&ft>6.1){this.fl3=1;say([[N_,'...and the heavens broke.']],null,'queen.flash.3')}
+            if(ft>7.1){if(this.pillars)this.pillars.visible=true;this.gh.forEach(g=>{if(g)rootOf(g).visible=true});canvas.style.filter='';this.flRel.forEach(m=>scene.remove(m));this.flRel=null;pl.pos.copy(F.pp);pl.facing=F.pf;this.pos.copy(F.qp);this.yaw=F.qy;this.introPose=null;this.introGlow=0;setUlt(true);pl.raise=true;whiteFade=.8;this.fb=null;
+              const c=V(F.pp.x-F.qp.x,0,F.pp.z-F.qp.z).normalize();camPos.copy(F.pp.clone().addScaledVector(c,6).add(V(0,3,0)));go('final')}}}
+        else if(this.fp==='final'){this.turn(want,dt,2);whiteFade=Math.max(0,whiteFade-dt*1.2);sparkle();if(!this.fin){this.fin=1;say([[N_,'...I see it now. Thou art my vessel. Lost in the sundering, and come crawling home.']],null,'queen.forge.3')}
+          if(ft>.8&&this.fin){whiteFade=0;pl.raise=false;pl.state='idle';$('hud').classList.remove('hide');this.phase=2;this.state='idle';this.t=0;this.cd=2.5;this.inv=0;cine=null;this.fp=null}}
         break}
       case 'toThrone':{const t=this.t;cine.t=t;const seat=V(THRONE.x,0,THRONE.z+.5);
         if(t<2.8){const u=ease(t/2.8);this.pos.lerpVectors(this.from,seat,u);yT=lerp(.4,2.3,u);this.yaw+=angDiff(this.yaw,t<2?Math.atan2(seat.x-this.pos.x,seat.z-this.pos.z):0)*Math.min(1,dt*3)}
@@ -3612,6 +3723,7 @@ const STAGES=[
 let camp={unlocked:1,beaten:[],relics:[]};try{const v=JSON.parse(localStorage.getItem('tf-camp')||'null');if(v&&v.unlocked>0&&Array.isArray(v.beaten))camp=v}catch(e){}
 if(!Array.isArray(camp.relics))camp.relics=[];camp.beaten.forEach(id=>{const r=STAGE_RELIC[id];if(r&&!camp.relics.includes(r))camp.relics.push(r)});
 function saveCamp(){try{localStorage.setItem('tf-camp',JSON.stringify(camp))}catch(e){}}
+if(camp.diff===undefined&&(camp.introSeen||camp.beaten.length)){camp.diff=diffI;saveCamp()}if(camp.diff!==undefined)diffI=camp.diff;
 camp.unlocked=Math.min(STAGES.length,Math.max(camp.unlocked,...camp.beaten.map(id=>STAGES.findIndex(st=>st.id===id)+2)));
 let stageI=Math.min(camp.unlocked,STAGES.length)-1;
 /* ---------- gear, coins, relic powers ---------- */
@@ -3707,15 +3819,21 @@ function overlayNav(root,close){const els=[...root.querySelectorAll('button:not(
   if(dir){const r=cur.getBoundingClientRect(),cx=r.x+r.width/2,cy=r.y+r.height/2;let best=null,bd=1e9;for(const e of els){if(e===cur)continue;const q=e.getBoundingClientRect(),x=q.x+q.width/2-cx,y=q.y+q.height/2-cy,al=x*dir[0]+y*dir[1];if(al<=4)continue;const s=al+Math.abs(x*dir[1]-y*dir[0])*2.5;if(s<bd){bd=s;best=e}}
     if(best){best.focus();best.scrollIntoView({block:'nearest'})}}
   if(act.pa)cur.click();if(act.back||act.pause)close()}
-function openShop(){game='shop';$('shop').classList.remove('hide');renderShop();setTimeout(()=>$('shopClose').focus(),0)}
-function closeShop(){$('shop').classList.add('hide');game='menu';renderStages()}
+const NEV_GREET=['Welcome back, knight. Steel or flasks today?','Coin well spent is a life well kept. Take thy time.','Thou lookest half dead. I have just the thing.','Back again? The road is cruel. My prices are not.'];
+let shopPending=null;
+function openShop(){game='shop';$('shop').classList.remove('hide');$('shopConfirm').classList.add('hide');renderShop();const gi=Math.random()*NEV_GREET.length|0;$('shopGreet').textContent='“'+NEV_GREET[gi]+'”';try{voiceSay('Nevaeh',NEV_GREET[gi],'shop.greet.'+(gi+1))}catch(e){}setTimeout(()=>$('shopClose').focus(),0)}
+function askBuy(kind,i){const it=kind==='armor'?ARMOR[i]:kind==='sword'?SWORDS[i]:null,name=it?it.name:'a pouch for '+FLASKS[i].n+' flasks',price=it?it.price:FLASKS[i].price;
+  shopPending={kind,i};$('scText').innerHTML=`Buy <b>${name}</b> for ${COIN_SVG} ${price} coins?`;$('shopConfirm').classList.remove('hide');setTimeout(()=>$('scYes').focus(),0)}
+$('scYes').addEventListener('click',()=>{const P=shopPending;shopPending=null;$('shopConfirm').classList.add('hide');if(P){buy(P.kind,P.i);$('shopGreet').textContent='“A fine choice. Come back alive.”';try{voiceSay('Nevaeh','A fine choice. Come back alive.','shop.thanks')}catch(e){}}});
+$('scNo').addEventListener('click',()=>{shopPending=null;$('shopConfirm').classList.add('hide');$('shopClose').focus()});
+function closeShop(){try{voiceStop()}catch(e){}$('shop').classList.add('hide');game='menu';renderStages()}
 function renderShop(){$('shopCoins').innerHTML=COIN_SVG+' '+camp.coins+' coins'+(devMode?' · Developer mode: everything is already yours':'');
   const card=(kind,i,name,stat,price,owned,next)=>`<button type="button" class="sitem${owned?' own':''}" data-k="${kind}" data-i="${i}" ${owned||!next||camp.coins<price||devMode?'disabled':''}><b>${name}</b><span>${stat}</span><em>${owned?'Owned':!next?'Buy the previous one first':`${COIN_SVG} ${price}`}</em></button>`;
   const ga=camp.gear;
   $('shopBody').innerHTML=`<h3>Armor</h3><div class="srow">${ARMOR.map((a,i)=>card('armor',i,a.name,i?`Take ${Math.round((1-a.def)*100)}% less damage`:'No protection bonus',a.price,i<=ga.armor,i===ga.armor+1)).join('')}</div>
     <h3>Swords</h3><div class="srow">${SWORDS.map((s,i)=>card('sword',i,s.name,i?`Deal ${Math.round((s.atk-1)*100)}% more damage`:'No damage bonus',s.price,i<=ga.sword,i===ga.sword+1)).join('')}</div>
     <h3>Flask pouch</h3><div class="srow">${FLASKS.map((f,i)=>card('flasks',i,f.n+' flasks','Carry '+f.n+' healing flasks',f.price,ga.flasks>=f.n,ga.flasks===f.n-1)).join('')}</div>`;
-  $('shopBody').querySelectorAll('button.sitem').forEach(b=>b.addEventListener('click',()=>buy(b.dataset.k,+b.dataset.i)))}
+  $('shopBody').querySelectorAll('button.sitem').forEach(b=>b.addEventListener('click',()=>askBuy(b.dataset.k,+b.dataset.i)))}
 function buy(kind,i){const ga=camp.gear,price=kind==='armor'?ARMOR[i].price:kind==='sword'?SWORDS[i].price:FLASKS[i].price;if(devMode||camp.coins<price)return;
   if(kind==='armor'){if(i!==ga.armor+1)return;ga.armor=i;camp.load.armor=i}else if(kind==='sword'){if(i!==ga.sword+1)return;ga.sword=i;camp.load.sword=i}else{if(ga.flasks!==FLASKS[i].n-1)return;ga.flasks=FLASKS[i].n}
   camp.coins-=price;saveCamp();sfx.heal();toast('Bought '+(kind==='flasks'?'a bigger flask pouch':(kind==='armor'?ARMOR[i]:SWORDS[i]).name));renderShop();const f=$('shopBody').querySelector(`button[data-k="${kind}"]`);$('shopClose').focus()}
@@ -3911,6 +4029,7 @@ function updateHUD(dt){
 
 /* ---------- game flow ---------- */
 function reset(){
+  try{if(dlg){dlg=null;$('dlg').classList.add('hide')}voiceStop();deathSaid=false}catch(e){}canvas.style.filter='';K.g.scale.setScalar(1);
   dragons.forEach(d=>{if(d.alive)d.remove()});dragons.length=0;clearBalls();pendingSplit=null;
   iceBlock.visible=false;Object.assign(player,{frost:0,frostHit:0,mash:0,hp:player.maxHp,st:100,flasks:4,state:'idle',t:0,iframes:0,hitstun:0,vy:0,onGround:true,dead:false,facing:Math.PI,atkCd:0,combo:0,comboT:0});
   if(window.__gearReady){clearPlayerFX();applyLoadout(introMode);player.st=player.maxSt;player.flasks=player.maxFlasks}
@@ -3924,9 +4043,9 @@ function begin(){
   audio();reset();game='fight';
   ['menu','end','pause'].forEach(id=>$(id).classList.add('hide'));$('hud').classList.remove('hide');
   dragons[0].state='roar';dragons[0].t=0;dragons[0].inv=1.5;banner(dragons[0].name);
-  const sid=STAGES[stageI].id;if(!introMode&&LINES[sid]&&!seenPre.has(sid)){seenPre.add(sid);say(LINES[sid].pre)}
+  const sid=STAGES[stageI].id;if(!introMode&&LINES[sid]&&!seenPre.has(sid)){seenPre.add(sid);say(LINES[sid].pre,null,sid+'.pre')}
 }
-function setPause(on){if(on&&game==='fight'){game='paused';$('pause').classList.remove('hide')}else if(!on&&game==='paused'){game='fight';$('pause').classList.add('hide');for(const k in buf)buf[k]=0}}
+function setPause(on){if(on&&game==='fight'){game='paused';$('pause').classList.remove('hide');setTimeout(()=>$('resume').focus(),0);try{voiceStop()}catch(e){}}else if(!on&&game==='paused'){game='fight';$('pause').classList.add('hide');for(const k in buf)buf[k]=0}}
 let endPrimary=begin;
 function showEnd(win){if(introMode){startStory();return}
   game=win?'win':'dead';$('end').classList.remove('hide');endTimer=.8;
@@ -4032,9 +4151,10 @@ function renderStages(){
   if(shown!==seen){camp.pathsSeen=shown;saveCamp()}
   $('mapNodes').innerHTML=STAGES.map((st,i)=>{const lock=i>=unlockedNow(),done=camp.beaten.includes(st.id),[x,y]=MAPN[i];
     return `<button type="button" class="mnode${lock?' lock':done?' done':' open'}${i===stageI?' sel':''}" data-i="${i}" style="left:${x*100}%;top:${y*100}%" ${lock?'disabled aria-disabled="true"':''} aria-label="Fight ${i+1}: ${st.name}${lock?' (locked)':done?' (defeated)':''}"><span class="mn">${done?'✓':i+1}</span><span class="ml">${lock?'???':st.short}</span></button>`}).join('');
-  $('mapNodes').insertAdjacentHTML('beforeend',`<button type="button" class="mnode town" id="townNode" style="left:50%;top:49%" aria-label="Merchant"><span class="mn">${COIN_SVG}</span><span class="ml">Merchant</span></button>`);
+  $('mapNodes').insertAdjacentHTML('beforeend',`<button type="button" class="mnode town" id="townNode" style="left:50%;top:49%" aria-label="Nevaeh's shop"><span class="mn">${COIN_SVG}</span><span class="ml">Nevaeh's Shop</span></button>`);
   $('mapNodes').querySelectorAll('button.mnode[data-i]').forEach(b=>b.addEventListener('click',()=>selectStage(+b.dataset.i)));$('townNode').addEventListener('click',openShop);
   $('coinBar').innerHTML=COIN_SVG+' '+camp.coins+' coins';$('devBadge').classList.toggle('hide',!devMode);
+  $('diff').style.display=devMode?'':'none';$('dnote').style.display=devMode?'':'none';$('diffLock').innerHTML=devMode?'':`Difficulty: <b>${DIFF[diffI].label}</b>, set for this journey. Coins ×${COINMUL[DIFF[diffI].id]}.`;
   const st=STAGES[stageI],done=camp.beaten.includes(st.id);
   $('selInfo').innerHTML=`<span class="no">Fight ${stageI+1}</span><b>${st.name}</b><span class="wh">${st.where}${done?' · Defeated':''}</span>${LORE[st.id]?`<p class="lore">${LORE[st.id]}</p>`:''}`;
   $('begin').textContent='Fight '+st.short;
@@ -4052,11 +4172,15 @@ const STORY=[
   ['The Ember Lost','Vharzul fled into the fire with the Twin Flame Ember. The queen hunts the rest, to try the forging once more. And no blade of thine can wound her. Not yet.'],
   ['Thy Path','Thou awoke in the ash with no name and no memory, only a pull toward the relics. Seek out the guardians before she does. Claim what they hold. Then climb to her palace among the stars.']];
 let storyI=0,storyMode='story',introMode=false,intro=null;
-function showStory(){const el=$('story');el.classList.remove('hide');
+function pickDiff(j){camp.diff=j;diffI=j;saveCamp();setDiff(j);renderStages();$('story').classList.add('hide');storyMode='story';startIntro()}
+function showStory(){const el=$('story');el.classList.remove('hide');try{const ae=document.activeElement;if(ae&&ae.blur&&ae!==document.body)ae.blur()}catch(e){}$('storyOpts').innerHTML='';$('storyNext').classList.remove('hide');
+  if(storyMode==='diff'){$('storyK').textContent='';$('storyH').textContent='Choose thy trial';$('storyP').textContent='This cannot be changed for the rest of thy journey. Harder trials pay more coins.';$('storyBack').classList.add('hide');$('storyNext').classList.add('hide');
+    $('storyOpts').innerHTML=DIFF.map((d,j)=>`<button type="button" class="dopt" data-j="${j}"><b>${d.label}</b><span>${d.note}</span><em>Coins ×${COINMUL[d.id]}</em></button>`).join('');
+    $('storyOpts').querySelectorAll('.dopt').forEach(b=>b.addEventListener('click',()=>pickDiff(+b.dataset.j)));setTimeout(()=>$('storyOpts').querySelector('[data-j="1"]').focus(),0);return}
   if(storyMode==='title'){$('storyK').textContent='';$('storyH').textContent='Path of Embers';$('storyP').textContent='Eight relics. Eight guardians. One queen who would claim them all.';$('storyBack').classList.add('hide');$('storyNext').textContent='Begin';return}
   const [hd,tx]=STORY[storyI];$('storyK').textContent=(storyI+1)+' / '+STORY.length;$('storyH').textContent=hd;$('storyP').textContent=tx;
-  $('storyBack').classList.toggle('hide',storyI===0);$('storyNext').textContent=storyI===STORY.length-1?'Open the map':'Next'}
-function storyNext(){if(storyMode==='title'){$('story').classList.add('hide');startIntro();return}
+  $('storyBack').classList.toggle('hide',storyI===0);$('storyNext').textContent=storyI===STORY.length-1?'Open the map':'Next';if(typeof voiceSay==='function')voiceSay('Narrator',hd+'. '+tx,'story.'+(storyI+1))}
+function storyNext(){if(typeof voiceStop==='function')voiceStop();if(storyMode==='diff')return;if(storyMode==='title'){if(camp.diff===undefined){storyMode='diff';showStory();return}$('story').classList.add('hide');startIntro();return}
   if(storyI<STORY.length-1){storyI++;showStory()}else{$('story').classList.add('hide');camp.introSeen=true;saveCamp();game='menu';toMenu()}}
 function storyBack(){if(storyMode==='story'&&storyI>0){storyI--;showStory()}}
 function showTitle(){game='story';storyMode='title';['menu','end','pause','hud'].forEach(id=>$(id).classList.add('hide'));showStory()}
@@ -4111,21 +4235,21 @@ function updateIntro(dt){const I=intro;if(!I)return;const q=I.q,d=I.dr,t=(I.t+=d
     if(t>12&&t<14.2){const tgt=d.pos.clone().add(V(q.pos.x-d.pos.x,0,q.pos.z-d.pos.z).normalize().multiplyScalar(8));tgt.y=0;q.pos.lerp(tgt,Math.min(1,dt*1.2))}
     once('ember',t>12.4,()=>{const m=makeRelic('ember');m.scale.setScalar(2.2);m.position.copy(d.chest());scene.add(m);I.ember=m;sfx.heal()});
     if(I.ember){const base=d.chest().add(V(0,Math.min(3,(t-12.4)*2),0));I.ember.position.lerp(base,Math.min(1,dt*3));I.ember.rotation.y+=dt*2}
-    once('l1',t>13.2,()=>say([[N_,'Thy flame is spent, old wyrm. The Ember is forfeit.']]));
-    once('arrive',t>14.8,()=>{const away=V(q.pos.x-d.pos.x,0,q.pos.z-d.pos.z).normalize(),pp=q.pos.clone().addScaledVector(away,11);clampArena(pp,2);player.pos.set(pp.x,0,pp.z);player.facing=Math.atan2(q.pos.x-pp.x,q.pos.z-pp.z);K.g.visible=true;burst(V(pp.x,.4,pp.z),20,5,.8,0xffd0a0,0x402010,.5);sfx.land();say([[N_,'Hm. Another comes.'],[N_,'What art thou? There is something... familiar in thee.']])});
-    once('l2',t>15.6,()=>say([[N_,'No matter. Kneel, or be made to kneel.']]));
+    once('l1',t>13.2,()=>say([[N_,'Thy flame is spent, old wyrm. The Ember is forfeit.']],null,'intro.ember'));
+    once('arrive',t>14.8,()=>{const away=V(q.pos.x-d.pos.x,0,q.pos.z-d.pos.z).normalize(),pp=q.pos.clone().addScaledVector(away,11);clampArena(pp,2);player.pos.set(pp.x,0,pp.z);player.facing=Math.atan2(q.pos.x-pp.x,q.pos.z-pp.z);K.g.visible=true;burst(V(pp.x,.4,pp.z),20,5,.8,0xffd0a0,0x402010,.5);sfx.land();say([[N_,'Hm. Another comes.'],[N_,'What art thou? There is something... familiar in thee.']],null,'intro.arrive')});
+    once('l2',t>15.6,()=>say([[N_,'No matter. Kneel, or be made to kneel.']],null,'intro.kneel'));
     if(t>17.4){I.stage=1;cine=null;whiteFade=0;q.introPose=null;q.introGlow=0;q.noAI=false;q.inv=0;q.state='idle';q.cd=1;$('hud').classList.remove('hide');lockTarget=q;lockOn=true;camYaw=Math.atan2(player.pos.x-q.pos.x,player.pos.z-q.pos.z);
       d.frozen=false;d.hidden=true;d.state='show';d.t=0;I.flee=.01;subt('Vharzul flees into the ash, the Ember with him.',3)}}
   else{
     if(I.flee>0&&d.alive){I.flee+=dt;const u=I.flee;d.pos.y=u*u*5;d.yaw+=dt*.6;if(I.ember)I.ember.position.lerp(d.chest().add(V(0,1.5,0)),Math.min(1,dt*6));
       if(u>3.4){d.remove();if(I.ember){scene.remove(I.ember);I.ember=null}I.flee=-1}}
     if(!player.dead){I.fightT+=dt;if(I.fightT>50)startStory()}
-    once('dead',player.dead,()=>say([[N_,'Stay down. Whatever thou art, thy road ends in ash.']]))}}
+    once('dead',player.dead,()=>say([[N_,'Stay down. Whatever thou art, thy road ends in ash.']],null,'intro.dead'))}}
 
 function selectStage(i){if(i<0||i>=unlockedNow()||i===stageI)return;stageI=i;renderStages();reset();menuT=0}
 $('begin').addEventListener('click',openPack);$('shopBtn').addEventListener('click',openShop);
 $('again').addEventListener('click',()=>endPrimary());
-$('resume').addEventListener('click',()=>setPause(false));
+$('resume').addEventListener('click',()=>setPause(false));$('leaveBtn').addEventListener('click',()=>{if(game==='paused')toMenu()});
 $('back').addEventListener('click',toMenu);
 function toMenu(){introMode=false;intro=null;$('skipBtn').classList.add('hide');$('story').classList.add('hide');renderStages();reset();game='menu';['end','pause'].forEach(id=>$(id).classList.add('hide'));$('menu').classList.remove('hide');$('hud').classList.add('hide');menuT=0}
 
@@ -4153,11 +4277,18 @@ const LINES={
     split:[[T_,'Which of us is the god? Choose well!']],
     last:[[T_,'Fool... dost thou not see what thou art?'],[T_,'Every relic thou claimest... thou wilt finish her work.']]},
   queen:{pre:[[N_,'So. The knight climbs to my palace at last.'],[N_,'Thou hast gathered my relics for me. How dutiful.'],[N_,'Now kneel, and yield them.']],
-    forge:[[N_,'...Astrafel. In thy hand.'],[N_,'It answers thee. It never answered me.'],[N_,'...I see it now. Thou art my vessel. Lost in the sundering, and come crawling home.']],
+    forge:[[N_,'...Astrafel. In thy hand.'],[N_,'It answers thee. It never answered me.']],
     shock:[[N_,'Then I shall unmake what I made, and take the blade from thy corpse.']],
     throne:[[N_,'Thou dost not tire. Then face those thou hast slain.'],[N_,'Their souls are mine now. As thine shall be.']],
     back:[[N_,'Enough. I shall finish this myself.']],
     last:[[N_,'Astrafel... was to be mine...'],[N_,'Go then, vessel. Remake it all... or let it burn.']]}};
+const KILL={knight:[[A_,'Rest now. Thou fought with honor.'],[A_,'None could ask more of thee.']],golem:[[G_,'...Rest, small one.']],gorilla:[[M_,'HA! Weak! Small! MOKVAR KING!']],
+  snowbird:[[H_,'Sleep. The snow will keep thee.']],pirate:[[C_,"Har! Another fool for the briny deep!"]],sphinx:[[S_,'Oh... I am so sorry. I will keep thy soul safe. I promise.']],
+  dragon:[[V_,'Thou fell well, little knight. We will remember thee.']],zeus:[[T_,'Did I not say? No mortal bests a god!']]};
+const FORGE_WILLS=[[A_,'Whatever thou art, be worthy of it.'],[G_,'Keep the Heart. Better than I.'],[M_,'Thou... strong. Go. Be king.'],[H_,'The wind is with thee, little one.'],
+  [C_,'Ha! Spend it well, ye hollow devil.'],[S_,'Do what I could not... and forgive her, if thou canst.'],[V_,'Thou art more than what she made. Burn bright.'],[T_,'Then finish it, little god. Show them all.']];
+const URGE=[[A_,'Knight! The relics answer thee. Bind them, and be worthy!'],[G_,'Small one... make them whole. Make the Heart whole.'],[M_,'Small knight! Smash her! Take Fang, take ALL!'],[H_,'All eight, as one. Thou alone can hold them.'],
+  [C_,"Don't stand there gawpin', ye hollow devil! Forge the blasted thing!"],[S_,'She cannot hold us long... please. Do what I could not.'],[V_,'One blade, little knight. Only thou canst bear it. Now!'],[T_,'Finish it, little god! Show them ALL!']];
 const LORE={
   knight:'When the sky broke, a disgraced knight and his last loyal company heard the blast and found a burning crest in a crater at their gates. Ser Aldric swore to hold it until a worthy hand came to claim it.',
   golem:'Miners dug too deep and found a heart of living crystal. They carved a guardian of stone to keep it, and the guardian outlived them all.',
@@ -4177,11 +4308,38 @@ const RLORE={crest:'Found smoldering in a crater at the gates of a ruined keep. 
   ember:'Two dragons clawed for it as it fell. Its fire fused them into one body with two minds, and two hearts that never stopped burning.',
   bolt:'A god\'s weapon, made greater. Theuron wielded it like a showman, and feared nothing beneath the sky.'};
 /* ---------- dialogue box ---------- */
+/* ---------- voices: recorded file if present, otherwise text-to-speech ---------- */
+const VOICE_FILES=new Set([]); // ids of lines that have a recorded file at voices/<id>.mp3
+const VOX={[N_]:{p:.8,r:.88,pref:['Sonia','Libby','Serena','Martha','Kate','UK English Female','Aria','Jenny','Female','Samantha','Karen']},
+  [A_]:{p:.85,r:.9,pref:['Ryan','Thomas','Daniel','Arthur','UK English Male','Guy','Male']},
+  [G_]:{p:.3,r:.72,pref:['Christopher','Guy','Ralph','Fred','Daniel','Male']},
+  [M_]:{p:.5,r:.95,pref:['Eric','Davis','Guy','Fred','Male']},
+  [H_]:{p:.7,r:.8,pref:['Thomas','Ryan','Arthur','Daniel','UK English Male']},
+  [C_]:{p:1.1,r:1.05,pref:['Guy','Eric','Daniel','Fred','Male']},
+  [S_]:{p:1.15,r:.92,pref:['Libby','Aria','Jenny','Serena','Samantha','UK English Female','Female']},
+  [V_]:{p:.35,r:.8,pref:['Christopher','Davis','Ralph','Daniel','Male']},
+  [T_]:{p:.8,r:1,pref:['Davis','Guy','Ryan','Arthur','Daniel','Male']},
+  Nevaeh:{p:1.05,r:.98,pref:['Jenny','Aria','Libby','Sonia','Samantha','Female']},
+  Narrator:{p:.9,r:.9,pref:['Ryan','Daniel','Arthur','UK English Male','Guy','Male']}};
+let voiceOn=true;try{voiceOn=localStorage.getItem('tf-voice')!=='0'}catch(e){}
+let vlist=[],curAudio=null;const vCache={},hasTTS='speechSynthesis' in window;
+function loadVoices(){try{vlist=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));for(const k in vCache)delete vCache[k]}catch(e){}}
+if(hasTTS){loadVoices();try{speechSynthesis.addEventListener('voiceschanged',loadVoices)}catch(e){}}
+function pickVoice(who){if(who in vCache)return vCache[who];const P=VOX[who]||VOX.Narrator;let best=null,bs=-1;
+  for(const v of vlist){let sc=0;P.pref.forEach((k,i)=>{if(v.name.includes(k))sc=Math.max(sc,100-i*5)});if(/Natural|Online|Neural|Premium|Enhanced/i.test(v.name))sc+=30;if(/GB/i.test(v.lang))sc+=5;if(sc>bs){bs=sc;best=v}}
+  if(vlist.length)vCache[who]=best;return best}
+function voiceStop(){try{if(hasTTS)speechSynthesis.cancel()}catch(e){}if(curAudio){try{curAudio.pause()}catch(e){}curAudio=null}}
+function tts(who,text){if(!hasTTS)return;const P=VOX[who]||VOX.Narrator,u=new SpeechSynthesisUtterance(text.replace(/\b([A-Z])([A-Z]{2,})\b/g,(m,a,b)=>a+b.toLowerCase()).replace(/—/g,'...'));
+  const v=pickVoice(who);if(v){try{u.voice=v;u.lang=v.lang}catch(e){}}u.pitch=P.p;u.rate=P.r;u.volume=1;try{speechSynthesis.speak(u)}catch(e){}}
+function voiceSay(who,text,id){try{voiceSay2(who,text,id)}catch(e){}}
+function voiceSay2(who,text,id){voiceStop();if(!voiceOn)return;
+  if(id&&VOICE_FILES.has(id)){const a=new Audio('voices/'+id+'.mp3');curAudio=a;a.play().catch(()=>{if(curAudio===a){curAudio=null;tts(who,text)}});return}tts(who,text)}
+function setVoice(on){voiceOn=on;try{localStorage.setItem('tf-voice',on?'1':'0')}catch(e){}if(!on)voiceStop();const b=$('voiceBtn');if(b)b.innerHTML='Voices: <b>'+(on?'On':'Off')+'</b>'+(isTouch?'':' <span class="dim">(V to change)</span>')}
 let dlg=null,dlgClick=false;const seenPre=new Set();
-function say(lines,done){if(!lines||!lines.length){if(done)done();return}dlg={lines,i:0,done,shown:0};dlgShow()}
-function dlgShow(){const [w,t]=dlg.lines[dlg.i],el=$('dlg');$('dlgWho').textContent=w;el.classList.toggle('q',w===N_);$('dlgTx').textContent='';dlg.shown=0;el.classList.remove('hide');
+function say(lines,done,key){if(!lines||!lines.length){if(done)done();return}dlg={lines,i:0,done,shown:0,key};dlgShow()}
+function dlgShow(){const [w,t]=dlg.lines[dlg.i],el=$('dlg');$('dlgWho').textContent=w;el.classList.toggle('q',w===N_);$('dlgTx').textContent='';dlg.shown=0;el.classList.remove('hide');voiceSay(w,t,dlg.key?dlg.key+'.'+(dlg.i+1):null);
   $('dlgHint').textContent=isTouch?'Tap to continue ▸':'Enter, A or click to continue ▸   ·   Esc skips'}
-function dlgEnd(){const d=dlg.done;dlg=null;$('dlg').classList.add('hide');for(const k in buf)buf[k]=0;if(d)d()}
+function dlgEnd(){voiceStop();const d=dlg.done;dlg=null;$('dlg').classList.add('hide');for(const k in buf)buf[k]=0;if(d)d()}
 function dlgStep(dt){const t=dlg.lines[dlg.i][1];dlg.shown=Math.min(t.length,dlg.shown+dt*60);$('dlgTx').textContent=t.slice(0,dlg.shown|0);
   if(act.pause){act.pause=false;dlgEnd();return}
   if(act.confirm||act.attack||act.jump||act.pa||dlgClick){dlgClick=false;if(dlg.shown<t.length)dlg.shown=t.length;else{dlg.i++;if(dlg.i>=dlg.lines.length)dlgEnd();else dlgShow()}}}
@@ -4192,33 +4350,44 @@ function soulWisp(p){const g=new THREE.Group();g.add(mkSprite(0xb050ff,1.6),mkSp
 function updateWisps(dt){for(const w of wisps){w.t+=dt;w.g.position.y+=(1+w.t*w.t*3)*dt;w.g.position.x+=Math.sin(w.t*3)*dt*w.x;w.g.position.z+=Math.cos(w.t*3)*dt*w.z;if(Math.random()<.6)emit(w.g.position,V(0,-.5,0),.5,.6,.1,0xe0a0ff,0x401060)}
   wisps=wisps.filter(w=>{if(w.t>4){scene.remove(w.g);return false}return true})}
 /* ---------- when to speak ---------- */
+let deathSaid=false;
 function storyHooks(){if(introMode||dlg||game!=='fight')return;const id=STAGES[stageI].id,L=LINES[id];if(!L)return;
+  if(player.dead&&!deathSaid){deathSaid=true;const q=dragons.find(d=>d instanceof Queen);
+    say(id==='queen'?[[N_,q&&q.phase>1?'Kneel at last, vessel. As thou wert made to.':'Crawl back to the ash where thou belongest.']]:KILL[id],null,id+'.kill');return}
   for(const d of dragons){if(!d.alive||d.ghost||d.copy)continue;const H=d.__h||(d.__h={});
-    if(d instanceof Snowbird&&d.state==='ascend'&&d.t>2.6&&!H.a){H.a=1;say(L.mid);return}
-    if(d instanceof Pirate&&d.state==='fake'&&d.t>.6&&!H.f){H.f=1;say(L.fake);return}
-    if(d instanceof Zeus&&d.state==='ascend'&&d.t>2.55&&!H.a){H.a=1;say(L.grab);return}
-    if(d instanceof Zeus&&d.state==='split'&&d.t>1.7&&!H.s){H.s=1;say(L.split);return}
+    if(d instanceof Snowbird&&d.state==='ascend'&&d.t>2.6&&!H.a){H.a=1;say(L.mid,null,id+'.mid');return}
+    if(d instanceof Pirate&&d.state==='fake'&&d.t>.6&&!H.f){H.f=1;say(L.fake,null,id+'.fake');return}
+    if(d instanceof Zeus&&d.state==='ascend'&&d.t>2.55&&!H.a){H.a=1;say(L.grab,null,id+'.grab');return}
+    if(d instanceof Zeus&&d.state==='split'&&d.t>1.7&&!H.s){H.s=1;say(L.split,null,id+'.split');return}
     if(d instanceof Queen){
-      if(d.state==='forge'&&d.t>4.9&&!H.f){H.f=1;say(L.forge);return}
-      if(d.state==='shock'&&d.t>.3&&!H.s){H.s=1;say(L.shock);return}
-      if(d.state==='toThrone'&&d.t>3&&!H.t){H.t=1;say(L.throne);return}
-      if(d.state==='fromThrone'&&d.t>.7&&!H.r){H.r=1;say(L.back);return}}
-    if(d.state==='dying'&&d.t>.7&&!H.d){H.d=1;if(dragons.some(o=>o!==d&&o.alive&&o.state!=='dying'&&!o.copy&&!o.ghost))continue;const p=d.chest();say(L.last,()=>{if(!(d instanceof Queen))soulWisp(p)});return}}}
+      if(d.state==='shock'&&d.t>.3&&!H.s){H.s=1;say(L.shock,null,id+'.shock');return}
+      if(d.state==='toThrone'&&d.t>3&&!H.t){H.t=1;say(L.throne,null,id+'.throne');return}
+      if(d.state==='fromThrone'&&d.t>.7&&!H.r){H.r=1;say(L.back,null,id+'.back');return}}
+    if(d.state==='dying'&&d.t>.7&&!H.d){H.d=1;if(dragons.some(o=>o!==d&&o.alive&&o.state!=='dying'&&!o.copy&&!o.ghost))continue;const p=d.chest();say(L.last,()=>{if(!(d instanceof Queen))soulWisp(p)},id+'.last');return}}}
 
+$('voiceBtn').addEventListener('click',()=>setVoice(!voiceOn));setVoice(voiceOn);
+let askYes=null,askPrev='menu';
+function openAsk(h,p,yes,label){askPrev=game;game='ask';askYes=yes;$('askH').textContent=h;$('askP').textContent=p;$('askYes').textContent=label||'Confirm';$('ask').classList.remove('hide');setTimeout(()=>$('askNo').focus(),0)}
+function closeAsk(){$('ask').classList.add('hide');game=askPrev;askYes=null}
+$('askNo').addEventListener('click',closeAsk);$('askYes').addEventListener('click',()=>{const f=askYes;closeAsk();if(f)f()});
+$('anewBtn').addEventListener('click',()=>openAsk('Begin anew?','This erases all progress, coins, gear and relics, and lets you choose a new difficulty. It cannot be undone.',()=>{try{localStorage.removeItem('tf-camp');localStorage.removeItem('tf-diff')}catch(e){}location.reload()},'Erase and begin anew'));
 let last=performance.now();
 function loop(now){
   requestAnimationFrame(loop);
   const dt=Math.min(.05,(now-last)/1000);last=now;
   pollInput(dt);
-  if(cine&&!dlg){for(const k in act)act[k]=false;for(const k in buf)buf[k]=0;input.lx=input.ly=0}
+  if(cine&&!dlg){const pz=act.pause&&introMode;for(const k in act)act[k]=false;for(const k in buf)buf[k]=0;input.lx=input.ly=0;act.pause=pz}
   if(game==='pack')overlayNav($('pack'),()=>closePack(true));
-  else if(game==='shop')overlayNav($('shop'),closeShop);
+  else if(game==='shop')overlayNav($('shop'),()=>{if(!$('shopConfirm').classList.contains('hide'))$('scNo').click();else closeShop()});
+  else if(game==='ask')overlayNav($('ask'),closeAsk);
+  else if(game==='menu'&&act.voice)setVoice(!voiceOn);
   else if(game==='menu'){if(act.gfx||act.heal)applyGfx(GFX==='high'?'low':'high',true);else if(act.confirm)openPack();else if(act.left)setDiff(diffI-1);else if(act.right)setDiff(diffI+1);else if(act.up)selectStage(stageI-1);else if(act.down)selectStage(stageI+1)}
   else if((game==='dead'||game==='win')&&endTimer<=0&&act.back)toMenu();
   else if(game==='fight'&&dlg){}
   else if(game==='fight'&&act.pause){if(introMode)startStory();else setPause(true)}
+  else if(game==='story'&&storyMode==='diff')overlayNav($('story'),()=>{});
   else if(game==='story'){if(act.confirm)storyNext();else if(act.back||act.left)storyBack();else if(act.right)storyNext()}
-  else if(game==='paused'&&(act.pause||act.confirm))setPause(false);
+  else if(game==='paused'){if(act.pause)setPause(false);else overlayNav($('pause'),()=>setPause(false))}
   else if((game==='dead'||game==='win')&&endTimer<=0&&act.confirm)endPrimary();
   if(game==='fight'&&dlg)dlgStep(dt);
   else if(game==='fight'){
