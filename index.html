@@ -130,6 +130,7 @@ body.nosubs #dlg .dtx{display:none}body.nosubs #subt{display:none!important}
 #endReplay{display:contents}
 #perfHud{position:fixed;left:8px;top:96px;z-index:12;margin:0;padding:6px 9px;background:#000c;color:#9f9;font:11px/1.35 ui-monospace,Menlo,Consolas,monospace;border:1px solid #3a3;border-radius:5px;pointer-events:none;white-space:pre}
 #achv{background:radial-gradient(ellipse at center,#1a0c08f4 10%,#070305fa 80%)}
+#ctxMsg{position:fixed;inset:auto 0 30% 0;margin:auto;width:min(90vw,380px);z-index:30;background:#1a0a06f2;border:1px solid #ff7a1a;border-radius:10px;padding:16px;text-align:center;display:grid;gap:8px;color:#f1e4cf;font:15px Inter,system-ui,sans-serif}#ctxMsg.hide{display:none}#ctxMsg button{font:700 16px Inter,system-ui,sans-serif;background:#ff8a2a;color:#1a0904;border:0;border-radius:6px;min-height:44px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -183,7 +184,7 @@ body.nosubs #dlg .dtx{display:none}body.nosubs #subt{display:none!important}
 #grabUI .bar{height:12px}#grabF{background:linear-gradient(#ffd070,#e08a20);transform-origin:left center}
 @keyframes gp{from{transform:scale(1)}to{transform:scale(1.07)}}
 </style>
-<div id="flashW" style="position:fixed;inset:0;background:#eef4ff;opacity:0;pointer-events:none;z-index:2"></div><div id="fbVig"></div><pre id="perfHud" style="display:none"></pre><div id="flashK" style="position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:2"></div>
+<div id="flashW" style="position:fixed;inset:0;background:#eef4ff;opacity:0;pointer-events:none;z-index:2"></div><div id="fbVig"></div><pre id="perfHud" style="display:none"></pre><div id="ctxMsg" class="hide"><b>The graphics stopped responding.</b><span>Your progress on the map is saved.</span><button type="button" onclick="location.reload()">Reload the game</button></div><div id="flashK" style="position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:2"></div>
 <div id="toast" style="position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:4;pointer-events:none;font:700 17px Inter,system-ui,sans-serif;color:#ffe0e0;background:#2a0a0ccc;border:1px solid #ff5060;padding:8px 16px;border-radius:8px;opacity:0;transition:opacity .5s;text-shadow:0 1px 3px #000"></div>
 <div id="grabUI" class="hide"><b id="grabT">Mash attack to break free!</b><div class="bar"><i id="grabF"></i></div></div>
 <style>
@@ -841,15 +842,18 @@ const FXN=1400,FX=[];let fxi=0,fxLive=0;
 const fxGeo=new THREE.BufferGeometry(),fxPos=new Float32Array(FXN*3),fxCol=new Float32Array(FXN*3),fxAl=new Float32Array(FXN),fxSz=new Float32Array(FXN);
 fxGeo.setAttribute('position',new THREE.BufferAttribute(fxPos,3).setUsage(THREE.DynamicDrawUsage));fxGeo.setAttribute('color',new THREE.BufferAttribute(fxCol,3).setUsage(THREE.DynamicDrawUsage));
 fxGeo.setAttribute('alpha',new THREE.BufferAttribute(fxAl,1).setUsage(THREE.DynamicDrawUsage));fxGeo.setAttribute('size',new THREE.BufferAttribute(fxSz,1).setUsage(THREE.DynamicDrawUsage));
-const fxMat=new THREE.ShaderMaterial({uniforms:{map:{value:GLOW},uScale:{value:500}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
-  vertexShader:'attribute float alpha;attribute float size;attribute vec3 color;varying vec3 vC;varying float vA;uniform float uScale;void main(){vC=color;vA=alpha;vec4 mv=modelViewMatrix*vec4(position,1.0);gl_PointSize=alpha>0.0?size*uScale/max(0.05,-mv.z):0.0;gl_Position=projectionMatrix*mv;}',
+const FX_MAXPX=(()=>{try{const r=renderer.getContext().getParameter(renderer.getContext().ALIASED_POINT_SIZE_RANGE);return Math.max(16,Math.min(192,r[1]))}catch(e){return 128}})();
+const fxMat=new THREE.ShaderMaterial({uniforms:{map:{value:GLOW},uScale:{value:500},uMax:{value:FX_MAXPX}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+  vertexShader:'attribute float alpha;attribute float size;attribute vec3 color;varying vec3 vC;varying float vA;uniform float uScale;uniform float uMax;void main(){vC=color;vec4 mv=modelViewMatrix*vec4(position,1.0);float d=-mv.z;vA=d>0.35?alpha:0.0;gl_PointSize=vA>0.0?min(uMax,size*uScale/d):0.0;gl_Position=projectionMatrix*mv;}',
   fragmentShader:'uniform sampler2D map;varying vec3 vC;varying float vA;void main(){vec4 t=texture2D(map,gl_PointCoord);gl_FragColor=vec4(vC*t.rgb,t.a*vA);\n#include <tonemapping_fragment>\n#include <encodings_fragment>\n}'});
 const fxPts=new THREE.Points(fxGeo,fxMat);fxPts.frustumCulled=false;fxPts.renderOrder=5;scene.add(fxPts);
 for(let i=0;i<FXN;i++)FX.push({life:0,max:1,p:new V3(),v:new V3(),a:1,b:1,c0:new THREE.Color(),c1:new THREE.Color(),g:0});
 const fxTmp=new THREE.Color();
-function emit(pos,vel,life,a,b,c0,c1,g=0){const f=FX[fxi];fxi=(fxi+1)%FXN;f.p.copy(pos);f.v.copy(vel);f.life=f.max=life;f.a=a;f.b=b;f.c0.set(c0);f.c1.set(c1);f.g=g}
+const FXS=IS_XBOX?[]:null;if(FXS){fxPts.visible=false;for(let i=0;i<900;i++){const m=new THREE.SpriteMaterial({map:GLOW,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true});const sp=new THREE.Sprite(m);sp.visible=false;scene.add(sp);FXS.push({s:sp,m,life:0,max:1,v:new V3(),a:1,b:1,c0:new THREE.Color(),c1:new THREE.Color(),g:0})}}
+function emit(pos,vel,life,a,b,c0,c1,g=0){if(FXS){const f=FXS[fxi%900];fxi=(fxi+1)%900;f.s.visible=true;f.s.position.copy(pos);f.v.copy(vel);f.life=f.max=life;f.a=a;f.b=b;f.c0.set(c0);f.c1.set(c1);f.g=g;f.s.scale.setScalar(a);return}const f=FX[fxi];fxi=(fxi+1)%FXN;f.p.copy(pos);f.v.copy(vel);f.life=f.max=life;f.a=a;f.b=b;f.c0.set(c0);f.c1.set(c1);f.g=g}
 function burst(pos,n,spd,size,c0,c1,life=.6){for(let i=0;i<n;i++){const v=V(rand(-1,1),rand(-.3,1),rand(-1,1)).normalize().multiplyScalar(rand(.3,1)*spd);emit(pos,v,rand(.6,1)*life,size,size*.3,c0,c1,-6)}}
-function updateFX(dt){let n=0;for(let i=0;i<FXN;i++){const f=FX[i];if(f.life<=0){if(fxAl[i]!==0)fxAl[i]=0;continue}f.life-=dt;if(f.life<=0){fxAl[i]=0;continue}n++;
+function updateFX(dt){if(FXS){let n=0;for(const f of FXS){if(f.life<=0)continue;f.life-=dt;if(f.life<=0){f.s.visible=false;continue}n++;const t=1-f.life/f.max;f.v.y+=f.g*dt;f.s.position.addScaledVector(f.v,dt);f.s.scale.setScalar(lerp(f.a,f.b,t));f.m.color.copy(f.c0).lerp(f.c1,t);f.m.opacity=1-t*t}fxLive=n;return}
+  let n=0;for(let i=0;i<FXN;i++){const f=FX[i];if(f.life<=0){if(fxAl[i]!==0)fxAl[i]=0;continue}f.life-=dt;if(f.life<=0){fxAl[i]=0;continue}n++;
     const t=1-f.life/f.max;f.v.y+=f.g*dt;f.p.addScaledVector(f.v,dt);fxPos[i*3]=f.p.x;fxPos[i*3+1]=f.p.y;fxPos[i*3+2]=f.p.z;fxSz[i]=f.a+(f.b-f.a)*t;fxTmp.copy(f.c0).lerp(f.c1,t);fxCol[i*3]=fxTmp.r;fxCol[i*3+1]=fxTmp.g;fxCol[i*3+2]=fxTmp.b;fxAl[i]=1-t*t}
   fxLive=n;const A=fxGeo.attributes;A.position.needsUpdate=A.color.needsUpdate=A.alpha.needsUpdate=A.size.needsUpdate=true}
 
@@ -3886,7 +3890,7 @@ class Queen{
   }
 }
 const QCONF={name:'Nyxara, the Umbral Queen',hp:1800,dmg:1,cdMul:1};
-function spawnQueen(pos,yaw){palace.resetFlames();queueArenaBuilds();const D=DIFF[diffI];const q=new Queen(Object.assign({},QCONF,{pos,yaw,hp:Math.round(QCONF.hp*D.hp),dmg:QCONF.dmg*D.dmg}));dragons.push(q);return q}
+function spawnQueen(pos,yaw){palace.resetFlames();const D=DIFF[diffI];const q=new Queen(Object.assign({},QCONF,{pos,yaw,hp:Math.round(QCONF.hp*D.hp),dmg:QCONF.dmg*D.dmg}));dragons.push(q);return q}
 const STAGES=[
   {id:'knight',name:'Ser Aldric, the Fallen',short:'Ser Aldric',where:'Ruined courtyard',arena:'court',spawn:()=>spawnKnight(V(0,0,-4),0),
    win:'Ser Aldric falls',winS:dl=>`The fallen knight kneels for the last time on ${dl}.`,
@@ -5077,11 +5081,15 @@ function playEnding(k){audio();const keepI=stageI;stageI=STAGES.length-1;introMo
 try{renderReplay()}catch(e){}
 
 /* ---------- performance: adaptive resolution, covered-scene skip, developer overlay ---------- */
-function sceneCovered(){if(game==='menu')return true;for(const id of['menu','shop','pack','story','achv'])if(!$(id).classList.contains('hide'))return true;return false}
+let fxChecked=false,lastCovered=false,ctxLost=0,ctxIsLost=false;
+function sceneCovered(){if(['fight','paused','dead','win','choice','credits'].includes(game))return lastCovered=false;if(game==='menu')return lastCovered=true;
+  for(const id of['shop','pack','story','achv']){const el=$(id);if(!el.classList.contains('hide')&&getComputedStyle(el).display!=='none')return lastCovered=true}return lastCovered=false}
+renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();ctxLost++;ctxIsLost=true;setTimeout(()=>{if(ctxIsLost)$('ctxMsg').classList.remove('hide')},2500)},false);
+renderer.domElement.addEventListener('webglcontextrestored',()=>{ctxIsLost=false;$('ctxMsg').classList.add('hide')},false);
 const AR={avg:16.7,t:0,cd:0,pr:renderer.getPixelRatio(),fps:60,frames:0,acc:0};
 function maxPR(){return GFX==='low'?1:Math.min(devicePixelRatio,LOW?1.5:2)}
 function perfFrame(now){const ms=now-(AR.last||now);AR.last=now;if(ms<=0||ms>500)return;AR.avg+=(ms-AR.avg)*.05;AR.frames++;AR.acc+=ms;if(AR.acc>=500){AR.fps=Math.round(AR.frames*1000/AR.acc);AR.frames=0;AR.acc=0}
-  AR.cd-=ms/1000;AR.lock=Math.max(0,(AR.lock||0)-ms/1000);if(game!=='fight'||document.hidden||AR.cd>0)return;const cur=renderer.getPixelRatio(),mx=maxPR(),mn=Math.min(mx,LOW?.6:.7);
+  AR.cd-=ms/1000;AR.lock=Math.max(0,(AR.lock||0)-ms/1000);if(LOW||IS_XBOX||GFX==='low'||game!=='fight'||document.hidden||AR.cd>0)return;const cur=renderer.getPixelRatio(),mx=maxPR(),mn=Math.min(mx,LOW?.6:.7);
   if(AR.drop){const d=AR.drop;AR.drop=null;if(AR.avg>d.before*.93){setPR(d.from);AR.lock=25;AR.cd=3;return}}
   if(AR.avg>21&&cur>mn+.01&&!AR.lock){AR.drop={before:AR.avg,from:cur};setPR(Math.max(mn,cur-.1));AR.cd=2.5}
   else if(AR.avg<17.2&&cur<mx-.01){setPR(Math.min(mx,cur+.1));AR.cd=5}}
@@ -5089,11 +5097,11 @@ function setPR(v){renderer.setPixelRatio(v);renderer.setSize(innerWidth,innerHei
 let perfT=0;
 function perfHud(){const el=$('perfHud');if(!devMode){if(el.style.display!=='none')el.style.display='none';return}el.style.display='';const n=performance.now();if(n-perfT<250)return;perfT=n;
   const I=renderer.info,mem=performance.memory?Math.round(performance.memory.usedJSHeapSize/1048576)+' MB':'n/a';
-  el.textContent=`${AR.fps} fps · ${AR.avg.toFixed(1)} ms\n${I.render.calls} draws · ${(I.render.triangles/1000).toFixed(0)}k tris\n${I.memory.geometries} geos · ${I.memory.textures} tex\nres ${renderer.getPixelRatio().toFixed(2)}× · fx ${fxLive}\nheap ${mem} · ${GFX}${LOW?' (console)':''}\nbuilt: ${PERF.builds.map(b=>b[0]+' '+b[1]+'ms').join(', ')||'none'}`}
+  el.textContent=`${AR.fps} fps · ${AR.avg.toFixed(1)} ms\n${I.render.calls} draws · ${(I.render.triangles/1000).toFixed(0)}k tris\n${I.memory.geometries} geos · ${I.memory.textures} tex\nres ${renderer.getPixelRatio().toFixed(2)}× · fx ${fxLive}\nscene ${lastCovered?'paused (menu)':'drawn'} · gl ${ctxIsLost?'LOST':'ok'}${ctxLost?' (lost '+ctxLost+'×)':''}\nheap ${mem} · ${GFX}${LOW?' (console)':''}\nbuilt: ${PERF.builds.map(b=>b[0]+' '+b[1]+'ms').join(', ')||'none'}`}
 let ABQ=[];
 function queueArenaBuilds(){ABQ=[court,cave,jungle,snowA,ship,desert,olymp,stormA].filter(a=>!a.__built)}
 function arenaBuildTick(){if(!ABQ.length)return;const a=ABQ.shift();a.__build()}
-setInterval(()=>{try{if(game==='fight'&&ABQ.length)arenaBuildTick()}catch(e){}},700);
+setInterval(()=>{try{if(game==='fight'&&!introMode&&STAGES[stageI].id==='queen'){if(!ABQ.q){ABQ=[court,cave,jungle,snowA,ship,desert,olymp,stormA].filter(a=>!a.__built);ABQ.q=1}arenaBuildTick()}}catch(e){}},700);
 let last=performance.now();
 function loop(now){
   requestAnimationFrame(loop);
@@ -5173,7 +5181,7 @@ function loop(now){
   updateFX(game==='paused'?0:dt);
   updateCamera(game==='paused'?0:dt);
   updateHUD(dt);
-  perfFrame(now);if(!sceneCovered()){fxMat.uniforms.uScale.value=renderer.domElement.height/(2*Math.tan(camera.fov*Math.PI/360));renderer.render(scene,camera)}perfHud();
+  perfFrame(now);if(!isFinite(camera.position.x+camera.position.y+camera.position.z)||!isFinite(player.pos.x+player.pos.y+player.pos.z)){if(!isFinite(player.pos.x+player.pos.y+player.pos.z))player.pos.set(0,0,8);camPos.set(player.pos.x,4,player.pos.z+8);camLook.set(player.pos.x,1,player.pos.z);camera.position.copy(camPos);camera.lookAt(camLook);console.warn('camera reset')}if(!sceneCovered()){fxMat.uniforms.uScale.value=renderer.domElement.height/(2*Math.tan(camera.fov*Math.PI/360));renderer.render(scene,camera);if(!fxChecked){fxChecked=true;try{const pg=renderer.properties.get(fxMat).program;if(pg&&pg.diagnostics&&!pg.diagnostics.runnable){fxPts.visible=false;console.warn('particle shader failed')}}catch(e){}}}perfHud();
   try{whiteWatch(dt)}catch(e){}
 }
 $('gfxBtn').addEventListener('click',()=>applyGfx(GFX==='high'?'low':'high',true));
