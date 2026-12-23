@@ -3628,7 +3628,7 @@ class Queen{
     return true}
   clearFX(){for(const L of [this.rings,this.sweeps,this.novas])L.forEach(w=>{scene.remove(w.m);w.m.material.dispose();if(w.m2){scene.remove(w.m2);w.m2.material.dispose()}});this.rings=[];this.sweeps=[];this.novas=[];clearHands();this.sigil.visible=false}
   endSpirit(){if(!this.spiritOut)return;this.spiritOut=false;this.SP.g.visible=false;this.pos.copy(this.vessel);this.yaw=this.vYaw}
-  remove(){this.endSpirit();if(this.pillars)scene.remove(this.pillars);(this.gh||[]).forEach(g=>{if(g)g.remove()});(this.chains||[]).forEach(c=>{if(c)scene.remove(c)});if(this.shell){this.shell.forEach(g=>g&&g.alive!==false&&g.remove());this.shell=null}
+  remove(){this.endSpirit();if(this.f2){try{if(this.f2.ember)scene.remove(this.f2.ember);this.f2.d.remove()}catch(e){}this.f2=null;if(player.state==='fbwalk')player.state='idle'}if(this.pillars)scene.remove(this.pillars);(this.gh||[]).forEach(g=>{if(g)g.remove()});(this.chains||[]).forEach(c=>{if(c)scene.remove(c)});if(this.shell){this.shell.forEach(g=>g&&g.alive!==false&&g.remove());this.shell=null}
     scene.remove(this.R.root,this.tele.g,this.sigil,this.SP.g);this.relicMs.forEach(m=>scene.remove(m));this.clearFX();this.alive=false}
   freePlayer(){const p=player;if(['sunk','frozen','hooked','grabbed','carried'].includes(p.state)){p.state='idle';p.pos.y=Math.max(0,p.pos.y)}}
   startCine(kind){this.state=kind;this.t=0;this.inv=99;this.teleOff();this.clearFX();this.endSpirit();this.freePlayer();cine={t:0,boss:this,cam:()=>this.cineCam()}}
@@ -3644,6 +3644,7 @@ class Queen{
       if(fp==='speak'&&this.si<8&&this.ptops){const T=this.ptops[this.si],d=V(-T.x,0,-T.z).normalize();return {pos:T.clone().addScaledVector(d,8).add(V(0,1.5,0)),look:T.clone().add(V(0,2,0))}}
       if(fp==='speak')return {pos:V(0,20,34),look:V(0,6,-4)};
       if(fp==='flash')return {pos:V(11,4.6,1.2),look:V(0,2.4,1)};
+      if(fp==='flash2')return this.f2cam||{pos:camPos.clone(),look:camLook.clone()};
       if(fp==='fbIn'){const d=V(P.x-this.pos.x,0,P.z-this.pos.z).normalize();return {pos:V(this.pos.x,0,this.pos.z).addScaledVector(d,4.5).add(V(0,2.6,0)),look:b}}
       if(fp==='rise'||fp==='spin'){const a=t*.55;return {pos:V(P.x+Math.sin(a)*6.5,2.8,P.z+Math.cos(a)*6.5),look:V(P.x,2,P.z)}}
       const d=V(P.x-this.pos.x,0,P.z-this.pos.z).normalize();return {pos:V(P.x,0,P.z).addScaledVector(d,6).add(V(0,3,0)),look:b}}
@@ -3764,16 +3765,17 @@ class Queen{
           if(ft>.3&&!this.c0){this.c0=1;sfx.roar();shake(.5);say([[N_,'Enough. Look upon what becomes of those who defy me.']],null,'queen.claim')}
           if(ft>2.4&&this.c0){this.mi=0;this.seg=null;this.R.root.visible=false;K.g.visible=false;go('claim')}}
         else if(this.fp==='claim'){const i=this.mi;
-          if(!this.seg){setArena(STAGES[i].arena);const corpse=spawnShell(i,false);corpse.inv=99;corpse.state='dying';corpse.t=0;for(let k=0;k<29;k++)corpse.update(.05,false);
-            const ghost=spawnShell(i,true),gr=rootOf(ghost),cr=rootOf(corpse);ghost.gm.transparent=true;ghost.gm.opacity=.85;gr.visible=false;
-            const box=new THREE.Box3().setFromObject(cr),sz=box.getSize(new V3()),ctr=box.getCenter(new V3());gr.position.set(ctr.x,0,ctr.z);gr.rotation.y=cr.rotation.y;ghost.__fit=clamp(4.6/Math.max(1,sz.y),.3,1.15);ghost.__sz=Math.max(sz.x,sz.y,sz.z);
+          if(!this.seg){const lite=IS_XBOX;let corpse=null;if(!lite){setArena(STAGES[i].arena);corpse=spawnShell(i,false);corpse.inv=99;corpse.state='dying';corpse.t=0;for(let k=0;k<29;k++)corpse.update(.05,false)}
+            const ghost=spawnShell(i,true),gr=rootOf(ghost);ghost.gm.transparent=true;ghost.gm.opacity=.85;gr.visible=false;
+            if(lite){const a=-Math.PI/2+(i+.5)/8*TAU;gr.position.set(Math.cos(a)*13,0,Math.sin(a)*13);gr.rotation.y=Math.atan2(-gr.position.x,-gr.position.z);gr.updateMatrixWorld(true)}
+            const cr=lite?gr:rootOf(corpse),box=new THREE.Box3().setFromObject(cr),sz=box.getSize(new V3()),ctr=box.getCenter(new V3());gr.position.set(ctr.x,0,ctr.z);gr.rotation.y=cr.rotation.y;ghost.__fit=clamp(4.6/Math.max(1,sz.y),.3,1.15);ghost.__sz=Math.max(sz.x,sz.y,sz.z);
             const beam=new THREE.Mesh(new THREE.CylinderGeometry(1,2.2,80,20,1,true),new THREE.MeshBasicMaterial({color:0xa040ff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));beam.position.set(ctr.x,40,ctr.z);scene.add(beam);
             this.seg={corpse,ghost,beam,ctr,sz:Math.max(6,ghost.__sz)};const c=this.cineCam();camPos.copy(c.pos);camLook.copy(c.look)}
           const S=this.seg,gr=rootOf(S.ghost),u=clamp((ft-.6)/2.3,0,1);S.beam.material.opacity=Math.min(.35,ft*.4)*(1-Math.max(0,ft-2.9)*2);
           if(ft>.6){if(!gr.visible){gr.visible=true;sfx.breath();tn(180,900,1.2,.12,'sawtooth')}gr.position.y=u*u*34;gr.scale.set(1-u*.45,1+u*1.6,1-u*.45);S.ghost.gm.opacity=.85*(1-u*.4);gr.rotation.z=Math.sin(ft*14)*.12*(1-u)}
           for(let k=0;k<2;k++){const a=Math.random()*TAU;emit(V(S.ctr.x+Math.cos(a)*2,rand(0,4)+u*20,S.ctr.z+Math.sin(a)*2),V(0,rand(4,9),0),.7,.7,.1,0xffffff,0x9030ff)}
-          if(ft>3.2){S.corpse.remove();scene.remove(S.beam);S.beam.material.dispose();gr.visible=false;gr.scale.setScalar(1);gr.rotation.set(0,0,0);this.gh[i]=S.ghost;this.seg=null;this.mi++;this.ft=0;
-            if(this.mi>=8){setArena('palace');this.R.root.visible=true;K.g.visible=true;
+          if(ft>3.2){if(S.corpse)S.corpse.remove();scene.remove(S.beam);S.beam.material.dispose();gr.visible=false;gr.scale.setScalar(1);gr.rotation.set(0,0,0);this.gh[i]=S.ghost;this.seg=null;this.mi++;this.ft=0;
+            if(this.mi>=8){if(arenaName!=='palace')setArena('palace');this.R.root.visible=true;K.g.visible=true;
               const pg=new THREE.Group(),pm=new THREE.MeshStandardMaterial({color:0x1c0c2a,emissive:0x4a1080,emissiveIntensity:.35,roughness:.3,metalness:.5,flatShading:true}),rm=new THREE.MeshBasicMaterial({color:0xc060ff,transparent:true,opacity:.7,blending:THREE.AdditiveBlending,depthWrite:false});
               this.ptops=[];for(let k=0;k<8;k++){const a=-Math.PI/2+(k+.5)/8*TAU,x=Math.cos(a)*31,z=Math.sin(a)*31;const c=new THREE.Mesh(new THREE.CylinderGeometry(1.7,2.4,30,8),pm);c.position.set(x,-5,z);c.castShadow=true;pg.add(c);
                 const r=new THREE.Mesh(new THREE.TorusGeometry(1.9,.12,6,24),rm);r.rotation.x=Math.PI/2;r.position.set(x,10.2,z);pg.add(r);this.ptops.push(V(x,10.3,z))}
@@ -3807,7 +3809,7 @@ class Queen{
           const g=this.seg;g.userData.rm.rotation.y+=dt*1.5;g.userData.rm.position.y=3.4+Math.sin(ft*2)*.3;g.userData.pil.material.opacity=.28+Math.sin(ft*4)*.08;
           if(Math.random()<.7)emit(V(rand(-2.5,2.5),rand(0,6),rand(-2.5,2.5)),V(0,rand(2,6),0),.9,.6,.1,0xffffff,col);
           if(ft>1.9){scene.remove(g);g.userData.pil.material.dispose();this.seg=null;this.mi++;this.ft=0;
-            if(this.mi>=8){setArena('palace');this.R.root.visible=true;K.g.visible=true;rel.forEach(m=>m.visible=true);const c=V(P.x,2.8,P.z+6.5);camPos.copy(c);camLook.set(P.x,2,P.z);go('spin')}}}
+            if(this.mi>=8){if(arenaName!=='palace')setArena('palace');this.R.root.visible=true;K.g.visible=true;rel.forEach(m=>m.visible=true);const c=V(P.x,2.8,P.z+6.5);camPos.copy(c);camLook.set(P.x,2,P.z);go('spin')}}}
         else if(this.fp==='spin'){struggle(true);this.chains.forEach(ch=>{if(ch)ch.material.opacity=.3+Math.random()*.3});const u=clamp(ft/3.2,0,1);circle(P.x,P.z,2.8-2.5*Math.pow(u,1.5),1.6+u*1.2,ft*(1+22*u*u)*.5);
           rel.forEach(m=>{if(u>.2&&Math.random()<.6)emit(m.position,V(0,0,0),.4,.5,.1,0xffffff,m.userData.col)});shake(Math.min(.35,ft*.1));if(Math.random()<dt*4)sfx.tick();
           if(ft>=3.3){rel.forEach(m=>scene.remove(m));this.relicMs=[];whiteFade=1;setUlt(true);pl.raise=true;sfx.boom();sfx.heal();shake(.8);RELIC_ORDER.forEach(k=>burst(V(P.x,2.6,P.z),12,9,1,0xffffff,RELICS[k].col,.8));go('possess')}}
@@ -3827,8 +3829,33 @@ class Queen{
             whiteFade=Math.max(0,whiteFade-dt*.9);const u=ft-5.4;this.flRel.forEach(m=>{m.position.addScaledVector(m.userData.v,dt);emit(m.position,V(0,0,0),.3,.6,.1,0xffffff,m.userData.col)});pl.pos.set(0,Math.max(0,u*16-u*u*5),-3-u*22);this.introPose={rx:-1,lx:-1,lz:.9,rz:-.9,lean:-.3};
             if(!this.fl3&&ft>6.1){this.fl3=1;say([[N_,'...and the heavens broke.']],null,'queen.flash.3')}
             if(ft>6.9)blackFade=clamp((ft-6.9)/.8,0,1);
-            if(ft>7.75){$('fbVig').classList.remove('on');if(this.pillars)this.pillars.visible=true;this.gh.forEach(g=>{if(g)rootOf(g).visible=true});canvas.style.filter='';this.flRel.forEach(m=>scene.remove(m));this.flRel=null;pl.pos.copy(F.pp);pl.facing=F.pf;this.pos.copy(F.qp);this.yaw=F.qy;this.introPose=null;this.introGlow=0;setUlt(true);pl.raise=true;whiteFade=0;blackFade=1;this.fb=null;
+            if(ft>7.75&&!this.fb2done){this.fb2done=1;this.flRel.forEach(m=>scene.remove(m));this.flRel=[];go('flash2')}
+            if(false){if(this.pillars)this.pillars.visible=true;this.gh.forEach(g=>{if(g)rootOf(g).visible=true});canvas.style.filter='';this.flRel.forEach(m=>scene.remove(m));this.flRel=null;pl.pos.copy(F.pp);pl.facing=F.pf;this.pos.copy(F.qp);this.yaw=F.qy;this.introPose=null;this.introGlow=0;setUlt(true);pl.raise=true;whiteFade=0;blackFade=1;this.fb=null;
               const c=V(F.pp.x-F.qp.x,0,F.pp.z-F.qp.z).normalize();camPos.copy(F.pp.clone().addScaledVector(c,6).add(V(0,3,0)));go('final')}}}
+        else if(this.fp==='flash2'){const F=this.fb;
+          if(!this.f2){const di=STAGES.findIndex(st=>st.id==='dragon');setArena(STAGES[di].arena);const d=spawnShell(di,false);d.noAI=true;d.inv=99;d.pos.set(6,0,-8);
+            this.f2={d,ember:null};this.pos.set(-7,0,3);pl.pos.set(0,0,24);pl.facing=Math.PI;pl.state='still';K.g.visible=false;K.g.scale.setScalar(1);}
+          const D=this.f2.d,face=(a,b)=>Math.atan2(b.x-a.x,b.z-a.z);try{D.yaw=face(D.pos,this.pos);D.update(dt,false)}catch(e){}
+          const qc=this.chest();if(ft<6.4)this.yaw=face(this.pos,D.pos);else this.yaw+=angDiff(this.yaw,face(this.pos,pl.pos))*Math.min(1,dt*3);
+          if(ft<1.1)blackFade=Math.max(0,1-ft/1.1);
+          if(ft>.4&&!this.f2r){this.f2r=1;sfx.roar();shake(.4)}
+          if(ft>1&&ft<2.3&&D.heads){for(const h of D.heads){const wp=h.head.getWorldPosition(new V3()),dir=new V3().subVectors(qc,wp).normalize();for(let k=0;k<2;k++)emit(wp,dir.clone().multiplyScalar(rand(14,20)).add(V(rand(-2,2),rand(-1,2),rand(-2,2))),.6,.8,2.4,0xffd080,0xff3000)}
+            this.shieldT=1;this.introPose={rx:-1.5,rz:-.2,re:-.2};this.introGlow=1;if(Math.random()<.5)emit(qc.clone().add(V(1.5,0,-1)),V(rand(-3,3),rand(0,3),rand(-3,3)),.4,.6,.1,0xffffff,0xc070ff)}
+          if(ft>2.4&&ft<3.1){this.introPose={lx:-2.8,le:-.2,lz:.3};this.introGlow=2}
+          if(ft>3.1&&!this.f2b){this.f2b=1;sfx.boom();sfx.thunder();shake(.9);whiteFade=.3;D.flash=1;burst(D.chest?D.chest():V(D.pos.x,3,D.pos.z),90,14,1.5,0xffffff,0xb040ff,1.2);
+            const e=makeRelic('ember');e.position.copy(D.chest?D.chest():V(D.pos.x,3,D.pos.z));e.scale.setScalar(.01);scene.add(e);this.f2.ember=e}
+          whiteFade=Math.max(0,whiteFade-dt*.8);
+          if(this.f2.ember&&ft<5){const e=this.f2.ember,u=clamp((ft-3.1)/1.6,0,1),from=D.chest?D.chest():V(D.pos.x,3,D.pos.z),to=qc.clone().add(V(0,1.6,0));e.position.lerpVectors(from,to,easeE(u));e.position.y+=Math.sin(u*Math.PI)*2;e.scale.setScalar(.01+u*1.2);e.rotation.y+=dt*4;
+            this.introPose={rx:-2.6,re:-.1,rz:-.3,lx:-.4};this.introGlow=1.8;if(Math.random()<.7)emit(e.position,V(rand(-.5,.5),rand(0,1),rand(-.5,.5)),.5,.4,.08,0xffe0a0,0xff6010)}
+          if(ft>=5&&this.f2.ember){const e=this.f2.ember;e.position.copy(qc.clone().add(V(0,1.6,0)));e.rotation.y+=dt*2;this.introPose={rx:-2.2,re:-.3,rz:-.3};this.introGlow=1.2}
+          if(ft>4.9&&!this.f2k){this.f2k=1;K.g.visible=true;pl.state='fbwalk';pl.fbTo=V(-1,0,13)}
+          if(ft>6.3&&!this.f2t){this.f2t=1;sfx.tell()}
+          if(ft>8.2)blackFade=clamp((ft-8.2)/.8,0,1);
+          const mid=this.pos.clone().add(D.pos).multiplyScalar(.5);
+          this.f2cam=ft<4.9?{pos:V(mid.x-14,6.5,mid.z+12),look:V(mid.x,3,mid.z)}:ft<6.3?{pos:V(pl.pos.x+2.4,1.1,pl.pos.z-4.5),look:V(pl.pos.x,1.6,pl.pos.z)}:{pos:V(pl.pos.x-1.6,2.1,pl.pos.z+3.2),look:V(this.pos.x,2.4,this.pos.z)};
+          if(ft>9.05){$('fbVig').classList.remove('on');if(this.f2.ember)scene.remove(this.f2.ember);try{this.f2.d.remove()}catch(e){}this.f2=null;setArena('palace');pl.state='idle';
+            if(this.pillars)this.pillars.visible=true;this.gh.forEach(g=>{if(g)rootOf(g).visible=true});canvas.style.filter='';this.flRel=null;pl.pos.copy(F.pp);pl.facing=F.pf;this.pos.copy(F.qp);this.yaw=F.qy;this.introPose=null;this.introGlow=0;setUlt(true);pl.raise=true;whiteFade=0;blackFade=1;this.fb=null;
+            const c=V(F.pp.x-F.qp.x,0,F.pp.z-F.qp.z).normalize();camPos.copy(F.pp.clone().addScaledVector(c,6).add(V(0,3,0)));go('final')}}
         else if(this.fp==='final'){this.turn(want,dt,2);whiteFade=Math.max(0,whiteFade-dt*1.2);blackFade=Math.max(0,blackFade-dt*1.1);sparkle();if(!this.fin){this.fin=1;say([[N_,'...I see it now. Thou art my vessel. Lost in the sundering, and come crawling home.']],null,'queen.forge.3')}
           if(ft>.8&&this.fin){whiteFade=0;blackFade=0;pl.raise=false;pl.state='idle';$('hud').classList.remove('hide');this.phase=2;this.state='idle';this.t=0;this.cd=2.5;this.inv=0;cine=null;this.fp=null}}
         break}
@@ -4118,7 +4145,7 @@ function updatePlayer(dt){
       const away=V(p.pos.x-(b?b.pos.x:0),0,p.pos.z-(b?b.pos.z:0));if(away.lengthSq()<.01)away.set(0,0,1);away.normalize();const sd=V(-away.z,0,away.x).multiplyScalar(Math.random()<.5?1:-1);p.rollDir.copy(away.add(sd).normalize());p.facing=Math.atan2(p.rollDir.x,p.rollDir.z)}
     else{p.vy=0;p.pos.y=0;p.onGround=true;p.moveMag=0;K.g.position.copy(p.pos);K.g.rotation.y=p.facing;animKnight(dt);return}}
   if(p.state==='carried'){p.vy=0;p.onGround=false;p.moveMag=0;animKnight(dt);return}
-  if(p.state==='walkin'&&WALK){const d=V(WALK.to.x-p.pos.x,0,WALK.to.z-p.pos.z),L=d.length();p.vy=0;p.pos.y=0;p.onGround=true;if(L>.08){d.normalize();p.pos.addScaledVector(d,Math.min(L,2.7*dt));p.facing=Math.atan2(d.x,d.z);p.moveMag=.5}else p.moveMag=0;K.g.position.copy(p.pos);K.g.rotation.y=p.facing;animKnight(dt);return}
+  if((p.state==='walkin'&&WALK)||p.state==='fbwalk'){const TO=p.state==='fbwalk'?p.fbTo:WALK.to,d=V(TO.x-p.pos.x,0,TO.z-p.pos.z),L=d.length();p.vy=0;p.pos.y=0;p.onGround=true;if(L>.08){d.normalize();p.pos.addScaledVector(d,Math.min(L,2.7*dt));p.facing=Math.atan2(d.x,d.z);p.moveMag=.5}else p.moveMag=0;K.g.position.copy(p.pos);K.g.rotation.y=p.facing;animKnight(dt);return}
   if(p.state==='still'){p.vy=0;p.pos.y=Math.max(0,p.pos.y-6*dt);p.onGround=p.pos.y<=0;p.moveMag=0;K.g.position.copy(p.pos);K.g.rotation.y=p.facing;animKnight(dt);return}
   if(p.state==='sunk'){p.sunkT+=dt;p.vy=0;p.onGround=true;p.moveMag=0;p.pos.y+=(-2.3-p.pos.y)*Math.min(1,dt*5);p.sunkTick=(p.sunkTick||0)-dt;
     if(p.sunkTick<=0){p.sunkTick=.3;hurtPlayer(p.sunkDmg||4,p.pos,true)}if(Math.random()<.5)emit(V(p.pos.x+rand(-.6,.6),.1,p.pos.z+rand(-.6,.6)),V(0,rand(1,2),0),.5,.6,.1,0xc070ff,0x200830);
@@ -5151,7 +5178,7 @@ function perfHud(){const el=$('perfHud');if(!devMode){if(el.style.display!=='non
 let ABQ=[];
 function queueArenaBuilds(){ABQ=[court,cave,jungle,snowA,ship,desert,olymp,stormA].filter(a=>!a.__built)}
 function arenaBuildTick(){if(!ABQ.length)return;const a=ABQ.shift();a.__build()}
-setInterval(()=>{try{if(game==='fight'&&!introMode&&STAGES[stageI].id==='queen'){if(!ABQ.q){ABQ=[court,cave,jungle,snowA,ship,desert,olymp,stormA].filter(a=>!a.__built);ABQ.q=1}arenaBuildTick()}}catch(e){}},700);
+setInterval(()=>{try{if(game==='fight'&&!introMode&&!IS_XBOX&&STAGES[stageI].id==='queen'){if(!ABQ.q){ABQ=[court,cave,jungle,snowA,ship,desert,olymp,stormA].filter(a=>!a.__built);ABQ.q=1}arenaBuildTick()}}catch(e){}},700);
 let last=performance.now();
 function loop(now){
   requestAnimationFrame(loop);
