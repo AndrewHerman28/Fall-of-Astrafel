@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Twin Flame dragon fight</title>
+<title>Rise of Astrafel</title>
 <meta name="claude:search" content="A 3D boss fight in the browser: a sword-wielding knight battles a two-headed fire dragon on a circular obsidian platform above a lava sea. The dragon breathes fire, bites, claws and fires rings of fireballs, then splits into two dragons at half health. Attacks auto-lock and always land within range, so the fight is about timing, rolling and jumping. A campaign of boss fights, starting with a fallen knight in a ruined courtyard, then a crystal golem in a cavern, a giant gorilla in jungle ruins, a frost roc on a snowy cliff, a pirate skull on a beached galleon, a sphinx in the desert, then a two-headed dragon. Plays with keyboard and mouse, touch, or a game controller; a souls-like action game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
@@ -266,7 +266,7 @@ h2{font-size:clamp(32px,6vw,56px)}
 <div id="menu" class="ov">
   <div id="mapArea"><div id="mapBox"><canvas id="mapC" aria-hidden="true"></canvas><svg id="mapPaths" viewBox="0 0 1600 1000" preserveAspectRatio="none" aria-hidden="true"></svg><div id="mapNodes"></div></div></div>
   <div id="mapPanel">
-    <h1>Path of Embers</h1>
+    <h1>Rise of Astrafel</h1>
     <div id="devBadge" class="hide">Developer mode</div>
     <div class="coinbar" id="coinBar"></div>
     <div class="selinfo" id="selInfo"></div>
@@ -2803,7 +2803,7 @@ function whiteWatch(dt){if(game!=='fight'||cine)return;whiteChk-=dt;if(whiteChk>
   whiteT=white>=6?whiteT+.5:0;
   if(whiteT>=2.5){whiteT=0;whiteFix++;
     if(GFX==='high'){applyGfx('low',true);toast('Switched to Low graphics')}
-    else if(whiteFix>=2)gfxErr('The 3D view is drawing white on this device even in Low graphics.\nPlease tell Claude this line: '+gpuName())}}
+    else if(whiteFix>=2)gfxErr('The 3D view is drawing white on this device even in Low graphics.\nPlease note this line: '+gpuName())}}
 let toastT=0;function toast(msg){const el=$('toast');el.textContent=msg;el.style.opacity=1;toastT=3}
 class Sphinx{
   constructor(o){
@@ -4459,7 +4459,7 @@ function showStory(){const el=$('story');el.classList.remove('hide');try{const a
   if(storyMode==='diff'){$('storyK').textContent='';$('storyH').textContent='Choose thy trial';$('storyP').textContent='This cannot be changed for the rest of thy journey. Harder trials pay more coins.';$('storyBack').classList.add('hide');$('storyNext').classList.add('hide');
     $('storyOpts').innerHTML=DIFF.map((d,j)=>`<button type="button" class="dopt" data-j="${j}"><b>${d.label}</b><span>${d.note}</span><em>Coins ×${COINMUL[d.id]}</em></button>`).join('');
     $('storyOpts').querySelectorAll('.dopt').forEach(b=>b.addEventListener('click',()=>pickDiff(+b.dataset.j)));setTimeout(()=>$('storyOpts').querySelector('[data-j="1"]').focus(),0);return}
-  if(storyMode==='title'){$('storyK').textContent='';$('storyH').textContent='Path of Embers';$('storyP').textContent='Eight relics. Eight guardians. One queen who would claim them all.';$('storyBack').classList.add('hide');$('storyNext').textContent='Begin';return}
+  if(storyMode==='title'){$('storyK').textContent='';$('storyH').textContent='Rise of Astrafel';$('storyP').textContent='Eight relics. Eight guardians. One queen who would claim them all.';$('storyBack').classList.add('hide');$('storyNext').textContent='Begin';return}
   const [hd,tx]=STORY[storyI];$('storyK').textContent=(storyI+1)+' / '+STORY.length;$('storyH').textContent=hd;$('storyP').textContent=tx;
   $('storyBack').classList.toggle('hide',storyI===0);$('storyNext').textContent=storyI===STORY.length-1?'Open the map':'Next';if(typeof voiceSay==='function')voiceSay('Narrator',hd+'. '+tx,'story.'+(storyI+1))}
 function storyNext(){if(typeof voiceStop==='function')voiceStop();if(storyMode==='diff')return;if(storyMode==='title'){if(camp.diff===undefined){storyMode='diff';showStory();return}$('story').classList.add('hide');startIntro();return}
@@ -4913,11 +4913,9 @@ function showEndTitle(a,b){$('etT').textContent=a;$('etS').textContent=b;const e
 /* credits */
 var CRED=null;
 function startCredits(){$('endTitle').classList.add('hide');$('endTitle').classList.remove('in','out');game='credits';const cast=STAGES.map(s=>`<div class="crow"><span>${s.name}</span></div>`).join('');
-  $('credRoll').innerHTML=`<h1>Path of Embers</h1><p class="cdim">${END&&END.choice==='crown'?'The Umbral Throne':'Dawn over Ashveil'}</p>
-  <h3>The Guardians of Ashveil</h3>${cast}<div class="crow"><span>Nevaeh, the Merchant</span></div>
+  $('credRoll').innerHTML=`<h1>Rise of Astrafel</h1><p class="cdim">${END&&END.choice==='crown'?'The Umbral Throne':'Dawn over Ashveil'}</p>
+  <h3>The Guardians of Ashveil</h3>${cast}
   <h3>The Knight</h3><div class="crow"><span>who never spoke, and chose</span></div>
-  <h3>Story, design and direction</h3><div class="crow"><span>${CREATOR||'The creator of Path of Embers'}</span></div>
-  <h3>Built with</h3><div class="crow"><span>Claude, by Anthropic</span></div><div class="crow"><span>three.js</span></div><div class="crow"><span>Your browser's own voices and sound</span></div>
   <h3>Thank you for playing</h3><div class="cgap"></div><div class="cded" id="credDed"><small>Dedicated to</small><b>Nevaeh</b></div>`;
   $('credits').classList.remove('hide');CRED={y:0,hold:0,skip:false};blackFade=0}
 var CREATOR='';
